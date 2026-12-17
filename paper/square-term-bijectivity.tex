@@ -2,190 +2,282 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype}
-\usepackage[margin=24mm,top=21mm,bottom=21mm]{geometry}
-\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=24mm,top=22mm,bottom=23mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,enumitem}
 \usepackage[hidelinks,pdftitle={Undecidability of the square term matrix problem},pdfauthor={Søren Riis}]{hyperref}
+\setlist{nosep,leftmargin=*}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
 \DeclareMathOperator{\Disp}{Disp}
 \DeclareMathOperator{\Sym}{Sym}
+\DeclareMathOperator{\im}{im}
 \newcommand{\id}{\mathrm{id}}
 \newcommand{\Z}{\mathbb Z}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F}
 \newcommand{\A}{\mathcal A}
+\newcommand{\B}{\mathcal B}
 \newcommand{\word}[1]{[#1]}
-\setlength{\emergencystretch}{1em}
+\newcommand{\step}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\setlength{\emergencystretch}{1.5em}
 \begin{document}
-\setlength{\abovedisplayskip}{6pt plus 2pt minus 2pt}
-\setlength{\belowdisplayskip}{6pt plus 2pt minus 2pt}
-\setlength{\abovedisplayshortskip}{3pt plus 1pt minus 1pt}
-\setlength{\belowdisplayshortskip}{4pt plus 1pt minus 1pt}
 \begin{center}
 {\LARGE\bfseries Undecidability of the square term matrix problem\par}
 \medskip
 {\large S{\o}ren Riis\par}
-{\small Queen Mary University of London\quad $\cdot$ \quad 22 November 2026\par}
+\smallskip
+{\small School of Electronic Engineering and Computer Science, Queen Mary University of London\par}
 \end{center}
 \begin{abstract}
-It is undecidable whether three terms in three variables can define a bijection on \(A^3\) for some finite \(A\) with \(|A|\ge2\), even with one constant and three binary symbols. A marker lemma lets us force a pointwise identity \(t(x)=x\) by bijectivity alone. When two fixed triples are bijective, the lemma confines a distinguished table value to one row. Any two rows required to be onto must then have the same index. For ordinary term tuples and each fixed \(d\ge3\), attaining at least \(n^d\) outputs for some alphabet size \(n\ge2\) is undecidable. Raising the threshold by one gives a polynomial-time decision problem.
+Can three given terms in three variables define a bijection of \(A^3\) for some finite set \(A\) with at least two elements, when each operation symbol can be assigned any table? This problem is undecidable, even for a fixed signature of one constant and three binary operations. The proof uses a marker lemma that makes bijectivity force a pointwise identity. With affine operations over finite vector spaces, the decision problem is polynomial-time solvable. For each fixed \(d\ge3\), the undecidability theorem also gives a one-unit gap: deciding whether a term tuple can attain at least \(n^d\) distinct outputs for some alphabet size \(n\ge2\) is undecidable, whereas deciding whether it can attain at least \(n^d+1\) is polynomial-time solvable. The main reduction and the padding argument have been formalised and verified in Lean~4.
 \end{abstract}
+\noindent{\small\emph{2020 Mathematics Subject Classification.} 03D35 (primary); 20F10 (secondary).\par}
 
-\section{The square problem}
-An interpretation on a finite alphabet \(A\) assigns each constant a value and each operation symbol a table shared by all its occurrences. An \emph{ordinary term tuple} \(T=(t_1,\ldots,t_r)\) in \(k\) listed variables admits all of \(A^k\). Some variables may be unused. When \(r=k\), we call \(T\) a \emph{square term matrix} and ask whether it can be bijective on some finite \(A^k\) with \(|A|\ge2\).
+\section{Introduction}
+Write down three expressions in the variables \(x,y,z\), for instance
+\begin{equation}\label{eq:ex}
+ t_1=f(x,y),\qquad t_2=f(y,z),\qquad t_3=f(x,z).
+\end{equation}
+Choose a finite alphabet \(A\) and a table \(f\colon A^2\to A\), shared by all three occurrences. Can the outputs determine the inputs? Addition modulo~\(3\) works: \(t_1-t_2+t_3=2x\), which recovers \(x\) and then \(y,z\). With subtraction modulo \(n\), the outputs satisfy \(t_3=t_1+t_2\) and cannot fill \(A^3\) for \(n\ge2\). The choice of table matters.
 
-How can bijectivity force an equation when the tables are free to choose? Suppose a test copies \(x,z\) and maps the remaining input through a row of \(G\). For fixed \(x,z\), bijectivity forces that row to contain every value. By the \hyperref[lem:marker]{marker lemma}, bijectivity of two fixed triples confines one such value, \(G(o,o)\), to row \(o\). Applying the row test with indices \(D(t(x),x)\) and \(D(x,x)\) therefore forces both indices to equal \(o\). Injectivity of column \(D(-,x)\) then gives \(t(x)=x\) for every \(x\).
+More generally, an interpretation \(\A\) assigns a table to each operation symbol and an element of \(A\) to each constant. A tuple \(T=(t_1,\ldots,t_r)\) in \(k\) listed variables defines a map \(T^\A\colon A^k\to A^r\) on all inputs, even if some variables are unused. We call such a tuple \emph{ordinary}, and call it a \emph{square term matrix} when \(r=k\). The finite square term matrix problem asks whether some interpretation makes \(T^\A\) bijective on \(A^k\) for some finite \(A\) with \(|A|\ge2\). At each size one can search all tables. The question is whether there is an algorithm that also terminates on negative instances.
 
 \begin{theorem}\label{thm:main}
 The finite square term matrix problem is undecidable for \(k=3\), with the signature fixed to one constant \(o\) and three binary symbols \(D,G,H\). The same holds for every fixed \(k\ge3\).
 \end{theorem}
 
-By Slobodskoi's theorem in the form of Bridson and Wilton \cite[Theorem~2.1]{BW}, fix a finite presentation \(P=\langle g_1,\ldots,g_m\mid r_1,\ldots,r_\ell\rangle\) for which it is undecidable whether a word \(w\) has nonidentity image in some finite quotient. Our triple \(T_w\) tests this by composing triples through simultaneous substitution. On a finite cube the composite is bijective exactly when each factor is.
+For affine operations on finite vector spaces, a determinant or a noncommutative rank test decides the corresponding existence question, even when the field and dimension can vary (Proposition~\ref{prop:linear}). For arbitrary tables Theorem~\ref{thm:main} rules out any computable bound on the least witness size for positive instances.
 
-\section{How bijectivity forces an equation}
-Bijectivity of the column test \(C\) lets us exhibit a collision in \(M\) if the \emph{marker} \(G(o,o)\) appears in a second row. Write \(L_{a,z}(s)=D(a,G(z,s))\) and \(U_a=L_{a,o}\). Powers denote repeated application.
+Section~7 of \cite{early} outlined how undecidability of the square term matrix problem would yield a one-unit gap in the number of outputs. The three-variable case was posed explicitly in \cite[Problem~6.1]{TC}, and \cite[Theorem~1.1]{oneunit} established a gap for inputs restricted by disequality tests, with a Lean-checked reduction. Theorem~\ref{thm:main} yields the gap on the full cube in Corollary~\ref{cor:gap}.
+
+Undecidability for finite models goes back to Trakhtenbrot~\cite{Tr}, and McKenzie~\cite{McK} proved undecidability for finite nontrivial models of a single identity in one binary operation. A direct use of these results would require a way to impose identities. Here the entire requirement is that one map of a cube be bijective. A triple that copies two inputs and passes the third through a row of a table can force that row to be onto. Several rows can be onto, leaving the row index undetermined \cite[Section~7.4]{TC}.
+
+The marker lemma makes one value available in only one row: a second occurrence in another row would produce a collision. Now all rows required to be onto must have the same index. A column test then turns equality of row indices into a pointwise identity. The forcing step resisted sustained proof search with the AI systems GPT-6.2 Astra and Claude Fable~5.2. The marker argument emerged through further interactive work.
+
+\pagebreak[2]
+By Slobodskoi's theorem~\cite{Sl} in the form of Bridson and Wilton \cite[Theorem~2.1]{BW}, fix a finite presentation \(P=\langle g_1,\ldots,g_m\mid r_1,\ldots,r_\ell\rangle\) for which it is undecidable whether a word \(w\) has nonidentity image in some finite quotient. We say that such a word \emph{survives}, and write \(P\) for the group too. The reduction constructs three terms \(T_w\) with
+\begin{equation}\label{eq:equiv}
+ T_w^\A \text{ is bijective for some finite } A,\ |A|\ge2
+ \quad\Longleftrightarrow\quad w \text{ survives in a finite quotient of } P.
+\end{equation}
+The triple \(T_w\) is a composite of simpler triples called \emph{tests}, with the outputs of each test substituted into the next. An interpretation \emph{passes} a test if its map \(A^3\to A^3\) is bijective. On a finite cube, injectivity or surjectivity suffices, and the composite is bijective exactly when every test passes.
+
+\section{How bijectivity forces an equation}\label{sec:force}
+\enlargethispage{\baselineskip}
+We want to enforce the group relations through bijectivity. On a finite set \(A\), our test for a unary term \(t\) will pass exactly when \(t(x)=x\) for every \(x\in A\), once the preliminary tests below pass. This lets us make two letter maps inverses by testing their compositions in both orders, and impose each relator by testing the composition of its letters.
+
+Fix an interpretation on a finite set \(A\), \(|A|\ge2\). Write \(o\) for its chosen point and \(D,G\) for its binary tables. \emph{Row} \(z\) of \(G\) is \(s\mapsto G(z,s)\); \emph{column} \(j\) of \(D\) is \(i\mapsto D(i,j)\).
+
+Put \(L_{a,z}(s)=D(a,G(z,s))\) and \(U_a=L_{a,o}\), with powers denoting repeated application. The first two tests on \(A^3\) are
 \begin{align}
  C(i,j,k)&=(j,D(i,j),k),\label{eq:col}\\
  M(a,u,z)&=\bigl(a,U_u^2(y),U_u^2(L_{u,z}(y))\bigr),
        &y&=L_{a,z}^2(U_a(o)).\label{eq:mark}
 \end{align}
+The \emph{column test} \(C\) copies \(j,k\), so it passes exactly when every column of \(D\) is a permutation. The \emph{marker test} \(M\) starts from \(U_a(o)=D(a,G(o,o))\); we call \(G(o,o)\) the \emph{marker}.
 
 \begin{lemma}[Marker lemma]\label{lem:marker}
-If \(C^\A\) and \(M^\A\) are bijective, each column \(D^\A(-,j)\) is a permutation and only row \(o^\A\) of \(G^\A\) contains the marker. Hence every surjective row of \(G^\A\) has index \(o^\A\).
+If both \(C^\A\) and \(M^\A\) are bijections of \(A^3\), then each column \(D^\A(-,j)\) is a permutation of \(A\) and the marker \(G^\A(o^\A,o^\A)\) occurs only in row \(o^\A\) of \(G^\A\). Hence every surjective row of \(G^\A\) has index \(o^\A\).
 \end{lemma}
+If another row contains the marker, it can imitate row \(o\) and cause a collision.
 \begin{proof}
-Fix the interpretation and omit superscripts. Fixing \(j,k\) in \(C\) gives the column assertion. Suppose \(G(c,s)=G(o,o)\) with \(c\ne o\). By column surjectivity choose \(a\) with \(D(a,G(o,o))=s\). Then \(U_a(o)=s\) and \(L_{a,c}(s)=s\). Put \(h=U_a^2(s)\) and choose \(v\) with \(U_v(h)=D(v,G(o,h))=h\), again by column surjectivity. The two evaluations of \eqref{eq:mark} are
+Suppose \(G(c,s)=G(o,o)\) with \(c\ne o\). Since \(C\) makes each column a permutation, choose \(a\) with \(U_a(o)=D(a,G(o,o))=s\). Then \(L_{a,c}(s)=D(a,G(c,s))=s\). Put \(h=U_a^2(s)\) and choose \(v\) with \(U_v(h)=D(v,G(o,h))=h\), again by column surjectivity. Compare two inputs of \eqref{eq:mark}:
 \[
-\begin{alignedat}{2}
- y&=L_{a,c}^2(s)=s,\qquad &M(a,a,c)&=(a,U_a^2(s),U_a^2(s))=(a,h,h),\\
- y&=U_a^2(s)=h, &M(a,v,o)&=(a,U_v^2(h),U_v^3(h))=(a,h,h).
-\end{alignedat}
+\begin{array}{@{}l@{\qquad}l@{\qquad}l@{}}
+ \text{input} & \text{value of } y & \text{output of } M\\ \hline
+ (a,a,c) & L_{a,c}^2(s)=s & \bigl(a,\,U_a^2(s),\,U_a^2(L_{a,c}(s))\bigr)=(a,h,h)\rule{0pt}{2.6ex}\\
+ (a,v,o) & U_a^2(s)=h & \bigl(a,\,U_v^2(h),\,U_v^3(h)\bigr)=(a,h,h)
+\end{array}
 \]
-The third input coordinates \(c\) and \(o\) differ, contradicting injectivity of \(M\).
+The third input coordinates \(c\) and \(o\) differ, contradicting injectivity of \(M\). Finally, a surjective row contains every value, in particular the marker.
 \end{proof}
 
-For a unary term \(t\), the \emph{row test} is \(R_t(x,v,z)=(x,G(D(t(x),x),v),z)\). If \(R_t\) and the identity-term test \(R_{\id}\) are onto, both selected rows contain the marker for each \(x\). With \(C,M\) bijective, Lemma~\ref{lem:marker} gives \(D(t(x),x)=o=D(x,x)\). Injectivity of column \(D(-,x)\) gives \(t(x)=x\) for every \(x\).
+The \emph{row test} for a unary term \(t\) and the \emph{word test} for a ground term \(b\) are
+\[
+\begin{aligned}
+ R_t(x,v,z)&=(x,G(D(t(x),x),v),z),\\
+ E_b(v,s,z)&=(D(G(o,v),s),D(G(b,v),s),z).
+\end{aligned}
+\]
+Here \(R_{\id}\) uses \(t(x)=x\). The formulas also apply to any map \(t\colon A\to A\) and point \(b\in A\).
 
-\newpage
-\noindent\emph{Choosing tables for a witness.} The argument above applies to arbitrary tables. To construct a witness, label any \(n\)-element alphabet by \(\Z/n\Z\), with \(o^\A\) labelled \(0\), and choose
-\[
- D^{\A}(i,j)=i-j,\qquad G^{\A}(0,s)=-s,\qquad
- G^{\A}(z,s)=-z\quad (z\ne0).
-\]
-Arithmetic here specifies the entries of the tables. For \(n=3\) they are
-\[
- \begin{array}{c|ccc}
- D^\A & 0&1&2\\ \hline
- 0&0&2&1\\
- 1&1&0&2\\
- 2&2&1&0
- \end{array}
- \qquad\qquad
- \begin{array}{c|ccc}
- G^\A & 0&1&2\\ \hline
- 0&0&2&1\\
- 1&2&2&2\\
- 2&1&1&1
- \end{array}
-\]
-For general \(n\), each column of \(D^{\A}\) is a permutation, so \(C^{\A}\) is bijective. For fixed \(a\), the last two outputs \((X,Y)\) of \(M^{\A}(a,u,z)\) are
-\[
- (X,Y)=
- \begin{cases}
- (2u+3a,\,3u+3a) & z=0,\\
- (2u+a+z,\,3u+z) & z\ne0 .
- \end{cases}
-\]
-Recover \(z=3X-2Y-3a\), then \(u=Y-X\) if \(z=0\) and \(u=Y-X+a\) otherwise. This works modulo every \(n\). Since \(D^{\A}(x,x)=0\) and \(G^{\A}(0,v)=-v\), each identity \(t^{\A}(x)=x\) makes \(R_t^{\A}(x,v,z)=(x,-v,z)\).
+\step{What the base tests force.} Suppose \(C,M,R_{\id}\) are bijective for fixed tables.
+\begin{enumerate}
+\item Each column of \(D\) permutes \(A\), and \(D(y,x)=o\) exactly when \(y=x\).
+\item Row \(o\) of \(G\) permutes \(A\), and no other row contains \(G(o,o)\). In particular, row \(o\) is the only surjective row.
+\end{enumerate}
+Indeed, fixing \(x,z\) in \(R_{\id}\) shows that row \(D(x,x)\) of \(G\) is onto. Lemma~\ref{lem:marker} gives \(D(x,x)=o\) and excludes the marker from every other row. Column injectivity makes \(x\) the unique solution of \(D(y,x)=o\).
 
-\section{From a group word to three terms}
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Number the signed letters of \(P\) as \(\lambda_1,\ldots,\lambda_{2m}\). Each ground term \(c_j\) is a \emph{tag} selecting the row of \(H\) that acts as the letter \(\lambda_j\). Set
+For these \emph{fixed} tables, \(R_t\) is bijective precisely when row \(D(t(x),x)\) is a permutation for every \(x\). By properties 1 and 2 this holds exactly when \(t\) fixes every point.
+\begin{equation}\label{eq:force}
+                R_t^\A \text{ is bijective}\quad\Longleftrightarrow\quad t^\A=\id_A .
+\end{equation}
+Bijectivity of \(E_b\) requires \(b\ne o\), since otherwise its first two outputs agree. Even when the base tests pass, \(b\ne o\) can leave collisions in \(E_b\). Properties 1 and 2 alone can also leave collisions in \(M\).
+
+\step{When the tables may be chosen.} Fix a finite pointed set \((A,o)\) with \(|A|\ge2\), maps \(t_1,\ldots,t_r\colon A\to A\), and \(b\in A\). If the \(t_i\) and \(b\) come from terms in \(H,o\), first fix \(H,o\). This determines the maps and the point, leaving only \(D,G\) to be chosen. There exist \(D,G\) on this same set making \(C,M,R_{\id},R_{t_1},\ldots,R_{t_r},E_b\) all bijective if and only if every \(t_i=\id_A\) and \(b\ne o\).
+
+Necessity was proved above. For sufficiency, one pair of tables works for \emph{every} such list and every \(b\ne o\). Write \(n=|A|\), label \(A\) by \(\Z/n\Z\) with \(o=0\), and set
+\[
+ D(i,j)=i-j,\qquad G(0,s)=-s,\qquad G(z,s)=-z\quad(z\ne0).
+\]
+These formulas specify tables; no arithmetic is assumed of an arbitrary interpretation. The columns of \(D\) are permutations, and \(D(x,x)=0\), so \(C\) passes and all the required row tests send \((x,v,z)\) to \((x,-v,z)\).
+
+To check \(M\), note that \(L_{a,0}(s)=a+s\) and \(L_{a,z}(s)=a+z\) for \(z\ne0\). Its last two outputs \((X,Y)\) are \((2u+3a,3u+3a)\) if \(z=0\) and \((2u+a+z,3u+z)\) otherwise. Recover \(z=3X-2Y-3a\), then \(u=Y-X\) if \(z=0\) and \(u=Y-X+a\) otherwise. For \(E_b\), with \(\beta\ne0\) the label of \(b\), the outputs \(X=-v-s,\ Y=-\beta-s\) determine \(s=-\beta-Y\) and \(v=-X-s\). Neither inverse requires division.
+
+\section{From a group word to three terms}\label{sec:reduction}
+Number the signed letters of \(P\) as \(\lambda_1,\ldots,\lambda_{2m}\). The single symbol \(H\) provides a unary term for each of them: the ground term \(c_j\) is a \emph{tag} selecting the row of \(H\) that acts as \(\lambda_j\). Set
 \[
  c_0=o,\quad c_j=H(o,c_{j-1})\quad(1\le j\le2m),\qquad S_{\lambda_j}(x)=H(c_j,x).
 \]
-For a word \(v=\lambda_{i_1}\cdots\lambda_{i_s}\), let \(\word v=S_{\lambda_{i_1}}\circ\cdots\circ S_{\lambda_{i_s}}\), with the empty word interpreted as the identity. Compose \(C,M,R_{\id}\) and the \(R_t\) tests enforcing
-\[
+For a word \(v=\lambda_{i_1}\cdots\lambda_{i_s}\), let \(\word v=S_{\lambda_{i_1}}\circ\cdots\circ S_{\lambda_{i_s}}\), so the rightmost letter acts first and the empty word gives the identity. Let \(T_w\) be the composite of \(C\), \(M\), \(R_{\id}\), the row tests \(R_t\) enforcing
+\begin{equation}\label{eq:laws}
  S_{g_i}S_{g_i^{-1}}(x)=x=S_{g_i^{-1}}S_{g_i}(x)
        \quad(1\le i\le m),\qquad
- \word{r_j}(x)=x\quad(1\le j\le\ell).
-\]
-Put \(b=\word w(o)\). To obtain \(T_w\), append the \emph{word test}
-\[
-             E_b(v,t,z)=\bigl(D(G(o,v),t),D(G(b,v),t),z\bigr).
-\]
-\emph{From a quotient to a bijection.}
-Let \(K\) be a finite quotient with \(\bar w\ne1\). Take \(A=K\times\{0,\ldots,2m\}\) and \(o^{\A}=(1,0)\). For \(1\le j\le2m\), set the entries below and fill the others arbitrarily.
+ \word{r_j}(x)=x\quad(1\le j\le\ell),
+\end{equation}
+and \(E_b\) with \(b=\word w(o)\). The terms in \eqref{eq:laws} and the ground term \(b\) involve only \(H,o\).
+
+\begin{proof}[Proof of \eqref{eq:equiv} and Theorem~\ref{thm:main}]
+\textbf{From a bijection to a quotient: arbitrary tables.}
+Let \(\A\) be any interpretation on a finite \(A\), \(|A|\ge2\), with \(T_w^\A\) bijective. Each factor is bijective, so \eqref{eq:force} gives every identity in \eqref{eq:laws} as an equality of maps on \(A\). Thus \(S_{g_i}^\A\) and \(S_{g_i^{-1}}^\A\) are inverse permutations of \(A\), and each relator, read as a product of these permutations, is the identity. Hence \(g_i\mapsto S_{g_i}^\A\) defines a homomorphism \(\phi\colon P\to\Sym(A)\), with \(\phi(v)=\word v^\A\) for every word \(v\). The word test gives \(\phi(w)(o^\A)=b^\A\ne o^\A\), so the finite image group \(\phi(P)\) is a quotient in which \(w\) survives.
+
+No group law on \(A\) is needed. The tables \(D,G\) certify the identities and the moved point; the quotient is the group generated by the letter permutations from \(H\), under composition. Distinct letters may induce the same permutation.
+
+\step{From a quotient to a bijection: chosen tables.}
+Let \(K\) be a finite quotient of \(P\) with \(\bar w\ne1\), bars denoting images in \(K\). To give each signed letter its own row of \(H\), take \(A=K\times\{0,\ldots,2m\}\) and \(o^{\A}=(1,0)\). For \(1\le j\le2m\) specify the following entries, leaving the rest arbitrary:
 \[
  H^{\A}\bigl(o^{\A},(1,j-1)\bigr)=(1,j),\qquad
  H^{\A}\bigl((1,j),(h,t)\bigr)=(\bar\lambda_j h,t).
 \]
-The first rule gives \(c_j^{\A}=(1,j)\). The distinct letter rows act by left multiplication, so they satisfy every inverse and relator identity. Thus \(b^{\A}=(\bar w,0)\ne o^{\A}\). Number \(A\) cyclically with \(o^{\A}\) labelled \(0\), and choose \(D^{\A},G^{\A}\) as above. All row tests pass. If \(\beta\) is the nonzero label of \(b^{\A}\), the first two outputs of \(E_b^{\A}\) are \(X=-v-t,\ Y=-\beta-t\). They determine \(t=-\beta-Y\) and \(v=-X-t\), so the last test passes as well.
+The first rule makes row \(o^\A\) step through the tags, \(c_j^{\A}=(1,j)\). By the second, the row at tag \((1,j)\) multiplies the \(K\)-coordinate on the left by \(\bar\lambda_j\), so \(\word v^\A(h,t)=(\bar v h,t)\) for every word \(v\). Hence \eqref{eq:laws} holds and \(b^{\A}=(\bar w,0)\ne o^{\A}\).
 
-\emph{Conversely, from a bijection to a quotient.}
-Start with arbitrary tables on a finite \(A\), \(|A|\ge2\), for which \(T_w^\A\) is bijective. Each factor is bijective. By Lemma~\ref{lem:marker} and the row tests, \(S_{g_i}^\A\) and \(S_{g_i^{-1}}^\A\) are inverse permutations and every relator acts as the identity. Hence \(g_i\mapsto S_{g_i}^\A\) defines a homomorphism \(\phi:P\to\Sym(A)\). The group operation in \(\phi(P)\) is composition of the letter permutations. If \(b^\A=o^\A\), the first two outputs of \(E_b^\A\) agree on every input, contradicting surjectivity. Thus \(\phi(w)\) moves \(o^\A\), and \(\phi(P)\) is a finite quotient in which \(w\) survives.
-
-The construction is effective. For \(k>3\), carry the remaining \(k-3\) coordinates unchanged.
+Applying Section~\ref{sec:force} to the identity maps in \eqref{eq:laws} and the point \(b\ne o\) gives \(D,G\) on the same \(A\), keeping \(H,o\) fixed. Thus \(T_w^\A\) is bijective and \(|A|=(2m+1)|K|\ge2\). The construction is effective, so \eqref{eq:equiv} proves the case \(k=3\). For \(k>3\), carry the remaining coordinates unchanged.
 \end{proof}
 
-The square-bijectivity claim in \cite[Theorem~7.1]{early} was withdrawn because the proposed simulation left the forcing step open \cite[Remark~7.1]{TC}. Theorem~\ref{thm:main} proves the claim by a different reduction, answering \cite[Problem~6.1]{TC}. With the term-cut theorem of Riis and Gadouleau~\cite{RG}, this gives the one-unit gap below.
-
-\newpage
-\noindent\emph{A three-point witness with nonassociative addition.}
-Take \(P=\langle g\mid g^2=1\rangle\) and \(w=g\). On \(A=\{0,1,2\}\), use arithmetic modulo three to set
+\step{Example on three points.}
+Take \(P=\langle g\mid g^2=1\rangle\) and \(w=g\). The three maps in the identity list \eqref{eq:laws} and the point in the word test are
 \[
- o^{\mathcal B}=0,\quad D^{\mathcal B}(i,j)=j-i,\quad G^{\mathcal B}(0,s)=s,\quad
- G^{\mathcal B}(z,s)=z\quad(z\ne0).
+ t_1=S_g\circ S_{g^{-1}},\qquad t_2=S_{g^{-1}}\circ S_g,\qquad
+ t_3=S_g^2,\qquad b=S_g(o).
 \]
-The rows of \(H^{\mathcal B}\) are \((1,2,0),(1,0,2),(1,0,2)\). Both tags \(1,2\) select \(\tau=(0\,1)\), generating \(\{\id_A,\tau\}\) under composition. Since \(\tau^2=\id_A\), the row tests are identity maps, and \(b^{\mathcal B}=\tau(0)=1\).
+In every three-point interpretation passing \(T_g\), all three maps are the identity and \(b\ne o\). Thus \(S_g\) is an involution moving \(o\), hence a transposition, and \(S_{g^{-1}}=S_g\).
 
-Each column of \(D^{\mathcal B}\) is a permutation. The marker test \(M^{\mathcal B}\) fixes \(a,z\) and sends \(u\) to \(u\) if \(z=0\) and to \(u-a+z\) otherwise. The word test sends \((v,t,z)\) to \((t-v,t-1,z)\). Thus the triple permutes all \(27\) inputs. The term \(x\oplus y=D(x,D(o,y))\) gives \(x+y\) for the cyclic tables above. Here it gives \(y-x\), so
+For a concrete witness, take \(A=\{0,1,2\}\), \(o^\A=0\) and the following tables.
 \[
-                 (1\oplus0)\oplus0=1,\qquad 1\oplus(0\oplus0)=2.
+ \begin{array}{c|ccc}
+ D^\A & 0&1&2\\ \hline
+ 0&0&1&2\\
+ 1&2&0&1\\
+ 2&1&2&0
+ \end{array}
+ \qquad\qquad
+ \begin{array}{c|ccc}
+ G^\A & 0&1&2\\ \hline
+ 0&\fbox{0}&1&2\\
+ 1&1&1&1\\
+ 2&2&2&2
+ \end{array}
+ \qquad\qquad
+ \begin{array}{c|ccc}
+ H^\A & 0&1&2\\ \hline
+ 0&1&2&0\\
+ 1&1&0&2\\
+ 2&1&0&2
+ \end{array}
 \]
+The first argument selects the row. Here \(D(i,j)=j-i\) modulo three: each column is a permutation with zero exactly on the diagonal. The boxed marker occurs only in row \(0\) of \(G\), which is the identity permutation. Thus properties 1 and 2 of Section~\ref{sec:force} hold. The tags are \(c_1=H(0,0)=1\) and \(c_2=H(0,1)=2\); both tagged rows are \(\tau=(0\,1)\). Hence \(t_1=t_2=t_3=\tau^2=\id_A\), \(b=1\), and \(R_{\id},R_{t_1},R_{t_2},R_{t_3}\) all act as the identity.
 
-\section{The one-unit dispersion gap}
-Write \(\Disp_n(T)=\max_\A|\operatorname{im}T^\A|\) over interpretations on \(n\) points. Fresh decoders \(h_i(T(\mathbf x))=x_i\) can recover at most one input per nonempty fibre, and choosing one in each attains this bound.
+For these particular tables \(M(a,u,z)=(a,u,0)\) if \(z=0\), and \(M(a,u,z)=(a,u-a+z,z)\) otherwise; \(E_1(v,s,z)=(s-v,s-1,z)\). Both maps are bijective, so \(T_g\) permutes the \(27\) inputs. With the same \(H,o\), the modular pair from Section~\ref{sec:force} also passes the very same list of tests.
+
+Both pairs satisfy properties 1 and 2. With \(H,o\) fixed, both give the same quotient \(\{\id,\tau\}\) under composition of the letter permutations. The term \(x\oplus y=D(x,D(o,y))\) gives \(x+y\) for the modular pair of Section~\ref{sec:force}. For the displayed tables it gives \(y-x\), and associativity fails: \((1\oplus0)\oplus0=1\) while \(1\oplus(0\oplus0)=2\).
+
+\section{The one-unit dispersion gap}\label{sec:gap}
+Write \(\Disp_n(T)=\max_\A|\im T^\A|\) over interpretations on \(n\) points. Equivalently, count the inputs recovered by fresh decoders, \(h_i(T(\mathbf x))=x_i\) for every \(i\): decoders can recover at most one input per nonempty fibre, and choosing one in each attains this bound.
+
+With \(d\) terms in \(d\) variables, \(n^d\) outputs means bijectivity and \(n^d+1\) is impossible. The two thresholds are therefore compared on tuples with one more variable and one more term.
 
 \begin{corollary}[One extra output]\label{cor:gap}
 Fix \(d\ge3\). Given an ordinary term tuple \(T\), it is undecidable whether \(\Disp_n(T)\ge n^d\) for some \(n\ge2\). On the same inputs, it is decidable in polynomial time whether \(\Disp_n(T)\ge n^d+1\) for some \(n\ge2\). Both statements already hold for \(d+1\) terms in \(d+1\) variables over the fixed signature of Theorem~\ref{thm:main}.
-\par\smallskip\noindent\normalfont
-For a class of tuples with disequality tests, the Lean-checked one-unit theorem \cite[Theorem~1.1]{oneunit} gives the corresponding gap at \(n^d-n^{d-1}\) and \(n^d-n^{d-1}+1\).
 \end{corollary}
 \begin{proof}
-For the first claim, turn \(T_w\) into the tuple
+\emph{Threshold \(n^d\).} Pad \(T_w\) with \(d-3\) copied variables, an unused variable \(z\) and a constant:
 \[
           (\mathbf x,\mathbf y,z)\longmapsto
           \bigl(T_w(\mathbf x),\mathbf y,o\bigr),
  \qquad \mathbf x\in A^3,\quad \mathbf y\in A^{d-3},\quad z\in A.
 \]
-The last input \(z\) is unused. The image has size \(n^{d-3}|\operatorname{im}T_w^\A|\), reaching \(n^d\) exactly when \(T_w^\A\) is bijective. At \(d=3\), the four outputs are the triple and the constant \(o\).
+This tuple has \(d+1\) terms in \(d+1\) variables. For every interpretation its image has size \(n^{d-3}|\im T_w^\A|\le n^d\), with equality exactly when \(T_w^\A\) is bijective. By \eqref{eq:equiv}, it attains \(n^d\) outputs for some \(n\ge2\) if and only if \(w\) survives. (At \(d=3\) the four outputs are the triple and \(o\).)
 
-Form the graph of distinct subterms, including the input variables, with edges from immediate arguments to terms. Let \(s\) be its number of vertices and \(\rho\) the minimum number meeting every input-to-output path, including paths of length zero. The term-cut bounds \cite[Theorem~5.5]{TC} give
+\emph{Threshold \(n^d+1\).} Let \(T\) be any ordinary term tuple. Form the graph of its distinct subterms, including the input variables, with edges from immediate arguments to terms. Let \(s\) be its number of vertices and \(\rho\) the minimum number of vertices meeting every input-to-output path, including paths of length zero. The term-cut bounds \cite[Theorem~5.5]{TC}, which go back to the term-cut theorem of Riis and Gadouleau~\cite{RG}, give
 \[
           \Disp_n(T)\le n^\rho\quad\hbox{for every }n,\qquad
           \Disp_{s m}(T)\ge m^\rho\quad\hbox{for every integer }m\ge2.
 \]
-Thus \(\rho\le d\) rules out one extra output. If \(\rho\ge d+1\), take \(m=s^d+1\). Then \(m^\rho\ge m^{d+1}>(sm)^d\). The criterion \(\rho\ge d+1\) is decidable by max-flow in polynomial time \cite[\S5.5]{TC}.
+If \(\rho\le d\), the first bound rules out one extra output at every \(n\). If \(\rho\ge d+1\), take \(m=s^d+1\) and \(n=sm\). Then \(\Disp_n(T)\ge m^\rho\ge m^{d+1}>(sm)^d=n^d\). So the answer is yes exactly when \(\rho\ge d+1\), and this criterion is decidable by max-flow in polynomial time \cite[\S5.5]{TC}.
 \end{proof}
 
-\smallskip\noindent\textbf{Acknowledgement.}
-I developed the argument interactively with the AI systems Astra and Claude. Astra~6.2 rebuilt and checked the Lean~4 formalisation of the finite-quotient equivalence and the padding in Corollary~\ref{cor:gap}. The group-theoretic undecidability theorem, term-cut bounds and max-flow running time enter as cited results. The accompanying materials include a tutorial, the Lean sources and build records.
+The earlier one-unit theorem \cite[Theorem~1.1]{oneunit} requires the first two outputs \(x,y\) to differ and allows further disequality tests on the inputs. Its thresholds are \(n^d-n^{d-1}\) and \(n^d-n^{d-1}+1\) for fixed \(d\ge2\).
+
+\section{The matrix-affine comparison}\label{sec:linear}
+Let the alphabet be \(V=\F_q^m\), where the finite field \(\F_q\) and \(m\ge1\) may vary. Interpret each symbol \(f\) of arity \(r\) by
+\[
+ f(v_1,\ldots,v_r)=c_f+\sum_{j=1}^r A_{f,j}v_j,
+ \qquad A_{f,j}\in M_m(\F_q),\quad c_f\in V.
+\]
+The induced term map is affine. Its translation has no effect on bijectivity, so we may set all the \(c_f\) and the named constants to zero. When \(m=1\), the determinant of its linear part is an integer polynomial in one scalar parameter per argument of each symbol. A nonzero polynomial has a nonzero integer evaluation, which remains nonzero modulo a suitable prime. This gives the scalar criterion of \cite[Corollary~7.4(c)]{TC}. The following argument settles the matrix case discussed in \cite[Section~7.3]{TC}.
+
+\begin{proposition}\label{prop:linear}
+It is decidable in deterministic polynomial time whether a square term matrix admits a bijective affine interpretation over some finite vector space.
+\end{proposition}
+\begin{proof}
+Introduce a vector unknown \(u_s\) for each distinct subterm \(s\) and each listed input. For a subterm \(s=f(s_1,\ldots,s_r)\) impose \(u_s-\sum_j A_{f,j}u_{s_j}=0\), with \(u_s=0\) for a constant. Add \(u_{t_i}=0\) for each of the \(k\) outputs. There is one equation per non-input subterm and \(k\) output equations for the \(k\) inputs, giving a square system. In subterm order, the input values uniquely determine the other unknowns. Thus this system has trivial kernel exactly when the term map is invertible. At block size \(h\) the coefficient matrix is \(L(X)=L_0\otimes I_h+\sum_i L_i\otimes X_i\), with integer coefficient matrices \(L_i\) and one \(h\times h\) parameter \(X_i\) for each pair \((f,j)\).
+
+At any fixed block size, the determinant is an integer polynomial in the block entries. A nonzero evaluation over a finite field makes this polynomial nonzero over \(\Q\), so there is a rational evaluation with nonzero determinant. Conversely, an invertible rational evaluation reduces to an invertible evaluation over \(\F_p\) by choosing a prime that avoids the denominators of the entries and the numerator of the determinant. It remains to decide whether \(L\) has an invertible rational matrix evaluation of any size.
+
+Let \(\B\) be the rational span of the \(L_i\), including \(L_0\). Ivanyos, Qiao and Subrahmanyam \cite[Theorem~1.5]{IQS} compute its noncommutative rank in polynomial time, with certificates. At full rank the algorithm constructs an invertible matrix in a square blow-up, of the form \(\sum_{i\ge0}L_i\otimes B_i\). Otherwise it produces a subspace \(U\) with \(\dim\B(U)<\dim U\), where \(\B(U)\) is the span of the images of \(U\) under matrices in \(\B\). Every block matrix in a blow-up maps \(U\otimes\Q^h\) into the smaller space \(\B(U)\otimes\Q^h\), so it is singular.
+
+\pagebreak[3]
+In the full-rank case we can arrange for \(B_0\) to be invertible at the same block size: the product of the blow-up determinant and \(\det B_0\) is a nonzero polynomial over \(\Q\). Right multiplication by \(I\otimes B_0^{-1}\) gives an evaluation of \(L\) at \(X_i=B_iB_0^{-1}\). Conversely, an invertible evaluation of \(L\) gives one in the blow-up by taking \(B_0=I\). The pencil has polynomial size in the input, which proves the claim.
+\end{proof}
+
+The distinction is visible in the proof of Theorem~\ref{thm:main}. The marker lemma and the reference row test force exactly one row of \(G\) to be onto. The rows of an affine table are translates of each other and have the same image size. Consequently no \(T_w\) admits a bijective affine interpretation. In the constructed witness, \(G\) switches from a permutation to a constant function according to its row index.
+
+\section{Formal verification and supporting material}\label{sec:lean}
+In Lean~4.26.0 I formalised and verified the construction of the three terms, the marker argument, both directions of \eqref{eq:equiv}, and the padding and counting argument at threshold \(n^d\). I also verified the strict-threshold implication from the term-cut bounds. The proof uses the finite-group undecidability theorem, the term-cut bounds and the max-flow algorithm as cited results. The extension to \(k>3\), the three-point example and Proposition~\ref{prop:linear} are established by the written arguments above. The archive~\cite{archive} contains the Lean sources, build records, a worked tutorial and the earlier three-page version.
+
+\section*{AI Declaration}
+I used GPT-6.2 Astra and Claude Fable~5.2 interactively to develop the arguments and exposition, and GPT-6.2 Astra to assist with the Lean formalisation. OpenAI Codex (GPT-6) assisted with checking and editing the manuscript. I take responsibility for the results and the text.
 
 \begingroup\small
-\begin{thebibliography}{5}
+\begin{thebibliography}{99}
 \setlength{\itemsep}{2pt}
-\bibitem{BW} M.~R.~Bridson and H.~Wilton.
-\href{https://doi.org/10.1007/s00222-015-0578-8}{The triviality problem for profinite completions}.
+\bibitem{BW} M.~R.~Bridson and H.~Wilton,
+\href{https://doi.org/10.1007/s00222-015-0578-8}{The triviality problem for profinite completions},
 \emph{Invent. Math.} 202 (2015), 839--874.
-\bibitem{RG} S.~Riis and M.~Gadouleau.
-\href{https://doi.org/10.1016/j.ic.2019.03.004}{Max-flow min-cut theorems on dispersion and entropy measures for communication networks}.
+\bibitem{IQS} G.~Ivanyos, Y.~Qiao and K.~V.~Subrahmanyam,
+\href{https://doi.org/10.1007/s00037-018-0165-7}{Constructive non-commutative rank computation is in deterministic polynomial time},
+\emph{Comput. Complexity} 27 (2018), 561--593. Theorem numbering follows \href{https://arxiv.org/abs/1512.03531}{arXiv:1512.03531}.
+\bibitem{McK} R.~McKenzie,
+\href{https://doi.org/10.2307/2271899}{On spectra, and the negative solution of the decision problem for identities having a finite nontrivial model},
+\emph{J. Symb. Log.} 40 (1975), 186--196.
+\bibitem{RG} S.~Riis and M.~Gadouleau,
+\href{https://doi.org/10.1016/j.ic.2019.03.004}{Max-flow min-cut theorems on dispersion and entropy measures for communication networks},
 \emph{Inform. and Comput.} 267 (2019), 49--73.
-\bibitem{early} S.~Riis. Term Coding for Extremal Combinatorics: Dispersion and Complexity Dichotomies.
+\bibitem{early} S.~Riis, Term coding for extremal combinatorics: dispersion and complexity dichotomies,
 \href{https://arxiv.org/abs/2504.16265v3}{arXiv:2504.16265v3} (2025).
-\bibitem{TC} S.~Riis. Term Coding and Dispersion: Exact and Asymptotic Decision Problems.
+\bibitem{TC} S.~Riis, Term coding and dispersion: exact and asymptotic decision problems,
 \href{https://arxiv.org/abs/2602.08110v2}{arXiv:2602.08110v2} (2026).
-\bibitem{oneunit} S.~Riis. One Unit Separates Polynomial Time from Undecidability in Term Coding.
-\href{https://arxiv.org/abs/2504.16265v4}{arXiv:2504.16265v4} (2026). \href{https://doi.org/10.5281/zenodo.22727895}{Lean archive for that paper}.
+\bibitem{oneunit} S.~Riis, One unit separates polynomial time from undecidability in term coding,
+\href{https://arxiv.org/abs/2504.16265v4}{arXiv:2504.16265v4} (2026).
+\bibitem{archive} S.~Riis, Undecidability of the square term matrix problem, version~1.0.0, with tutorial and Lean sources, Zenodo (2026),
+\href{https://doi.org/10.5281/zenodo.24448188}{doi:10.5281/zenodo.24448188}.
+\bibitem{Sl} A.~M.~Slobodskoi,
+\href{https://doi.org/10.1007/BF01735740}{Unsolvability of the universal theory of finite groups},
+\emph{Algebra and Logic} 20 (1981), 139--156.
+\bibitem{Tr} B.~A.~Trakhtenbrot, The impossibility of an algorithm for the decision problem in finite classes (Russian),
+\emph{Dokl. Akad. Nauk SSSR} 70 (1950), 569--572.
 \end{thebibliography}
 \endgroup
 \end{document}

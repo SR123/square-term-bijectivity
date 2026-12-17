@@ -4,13 +4,15 @@
 
 [![Paperlane Lean: builds](https://pragyaangaur.dev/paperlane/lean/SR123/square-term-bijectivity.svg)](https://pragyaangaur.dev/paperlane/lean/SR123/square-term-bijectivity.html)
 
-**Cite this version** · Søren Riis (2026), *Undecidability of the square term matrix problem*, version 1.0.0. [Paper, tutorial and Lean archive on Zenodo](https://doi.org/10.5281/zenodo.24448188).
+**[Read the six-page paper](paper/square-term-bijectivity.pdf)** · **[arXiv:2612.09162](https://arxiv.org/abs/2612.09162)** · [LaTeX source](paper/square-term-bijectivity.tex)
 
 Can three expressions in three variables encode their inputs without losing information? Each operation symbol is free to take any table, provided that every occurrence uses the same table. The paper proves that no algorithm can decide whether a given triple is bijective on the cube of **some finite alphabet of size at least two**. A single constant and three binary operation symbols suffice.
 
-**[Read the three-page paper](paper/square-term-bijectivity.pdf)** · **[Work through the proof with examples](tutorial/how-three-terms-force-a-group.pdf)** · **[Check the Lean formalisation](lean/README.md)**
+**[Work through the proof with examples](tutorial/how-three-terms-force-a-group.pdf)** · **[Check the Lean formalisation](lean/README.md)**
 
 The reduction turns a word in a finitely presented group into three ordinary terms. Reversibility forces each relator to fix every point, while a final test forces the word to move a distinguished point. The letter permutations then provide a finite quotient in which the word survives. In the other direction, any such quotient supplies explicit tables witnessing bijectivity.
+
+The six-page paper also treats the **matrix-affine case**. If each operation must be affine over a finite vector space, the problem becomes decidable in polynomial time (Proposition 4).
 
 ## The one-unit gap
 
@@ -33,9 +35,13 @@ The three-variable problem appeared as Problem 6.1 in *Term Coding and Dispersio
 
 ## Files and reproduction
 
+**Current paper** · Søren Riis (2026), *Undecidability of the square term matrix problem*, [arXiv:2612.09162v1](https://arxiv.org/abs/2612.09162v1), 5 December 2026.
+
+**Earlier archive** · [Zenodo, version 1.0.0](https://doi.org/10.5281/zenodo.24448188) contains the original three-page preprint, the worked tutorial and the Lean formalisation.
+
 | Material | Files |
 | --- | --- |
-| Paper | [PDF](paper/square-term-bijectivity.pdf) · [LaTeX source](paper/square-term-bijectivity.tex) |
+| Six-page paper | [PDF](paper/square-term-bijectivity.pdf) · [LaTeX source](paper/square-term-bijectivity.tex) |
 | Companion tutorial | [PDF](tutorial/how-three-terms-force-a-group.pdf) · [LaTeX source](tutorial/how-three-terms-force-a-group.tex) |
 | Verification | [Lean sources and build instructions](lean/README.md) · [Fresh build record](lean/fresh-verification.txt) · [Theorem signatures and axioms](lean/verification.txt) |
 | Credits for reused Lean material | [Upstream attribution and licence](lean/README.md#source-credits) |
