@@ -2,6 +2,8 @@
 
 **Søren Riis · Queen Mary University of London**
 
+[![Paperlane Lean: builds](https://pragyaangaur.dev/paperlane/lean/SR123/square-term-bijectivity.svg)](https://pragyaangaur.dev/paperlane/lean/SR123/square-term-bijectivity.html)
+
 **Cite this version** · Søren Riis (2026), *Undecidability of the square term matrix problem*, version 1.0.0. [Paper, tutorial and Lean archive on Zenodo](https://doi.org/10.5281/zenodo.24448188).
 
 Can three expressions in three variables encode their inputs without losing information? Each operation symbol is free to take any table, provided that every occurrence uses the same table. The paper proves that no algorithm can decide whether a given triple is bijective on the cube of **some finite alphabet of size at least two**. A single constant and three binary operation symbols suffice.
