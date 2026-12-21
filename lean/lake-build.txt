@@ -1,23 +1,48 @@
-Lean 4.26.0, pinned dependency source checkouts and release caches.
-Project targets: PaperTriple and SquareGap.
-lake --no-cache --wfail build
-ℹ [1089/1110] Replayed Cycle372Collision
+ℹ [1101/1116] Built Cycle372Collision (1.2s)
 info: Cycle372Collision.lean:67:0: 'Cycle372.exclusive' depends on axioms: [propext]
 info: Cycle372Collision.lean:68:0: 'Cycle372.constancy' depends on axioms: [propext]
 info: Cycle372Collision.lean:84:0: 'Cycle372.compile_identity' depends on axioms: [propext]
 info: Cycle372Collision.lean:127:0: 'Cycle372.decoder_left' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: Cycle372Collision.lean:128:0: 'Cycle372.decoder_right' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [1106/1110] Replayed SquareReduction
+✔ [1102/1116] Built SquareGroups (6.1s)
+✔ [1103/1116] Built SquareTerms (3.2s)
+✔ [1104/1116] Built SquareSoundness (3.1s)
+✔ [1105/1116] Built SquareWitness (3.3s)
+ℹ [1106/1116] Built SquareReduction (2.9s)
 info: SquareReduction.lean:37:0: 'SquareBijection.compiledTriple_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: SquareReduction.lean:38:0: 'SquareBijection.arbitraryFiniteCarrier_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
-ℹ [1107/1110] Replayed PaperTriple
-info: PaperTriple.lean:247:0: 'SquareBijection.PaperTriple.finiteHom_passes_at_its_order' depends on axioms: [propext, Classical.choice, Quot.sound]
-info: PaperTriple.lean:249:0: 'SquareBijection.PaperTriple.originalTriple_iff_finiteQuotient' depends on axioms: [propext,
- Classical.choice,
- Quot.sound]
-ℹ [1109/1110] Built SquareGap (2.2s)
+ℹ [1107/1116] Built SquareGap (3.9s)
 info: SquareGap.lean:161:0: 'SquareBijection.exact_maximum_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: SquareGap.lean:162:0: 'SquareBijection.decoder_attains_image' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: SquareGap.lean:163:0: 'SquareBijection.padded_exact_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
 info: SquareGap.lean:164:0: 'SquareBijection.oneUnit_iff_cutExponent' depends on axioms: [propext, Quot.sound]
-Build completed successfully (1110 jobs).
+ℹ [1108/1116] Built PaperTriple (4.1s)
+info: PaperTriple.lean:247:0: 'SquareBijection.PaperTriple.finiteHom_passes_at_its_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PaperTriple.lean:249:0: 'SquareBijection.PaperTriple.originalTriple_iff_finiteQuotient' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+ℹ [1110/1116] Built SquareSizes (3.3s)
+info: SquareSizes.lean:139:0: 'SquareBijection.cyclic_at_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareSizes.lean:140:0: 'SquareBijection.triple_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareSizes.lean:141:0: 'SquareBijection.padded_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1111/1116] Built SquareOccurrence (3.3s)
+info: SquareOccurrence.lean:174:0: 'SquareBijection.Full.every_variable' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1112/1116] Built SquareMix (2.0s)
+info: SquareMix.lean:114:0: 'SquareBijection.Full.run_tuple' depends on axioms: [propext, Quot.sound]
+info: SquareMix.lean:115:0: 'SquareBijection.Full.mix_bijective' depends on axioms: [propext, Quot.sound]
+ℹ [1113/1116] Built SquareDispersion (3.8s)
+info: SquareDispersion.lean:144:0: 'SquareBijection.Full.count_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareDispersion.lean:145:0: 'SquareBijection.Full.tuple_eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareDispersion.lean:146:0: 'SquareBijection.Full.tuple_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareDispersion.lean:147:0: 'SquareBijection.Full.full_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareDispersion.lean:148:0: 'SquareBijection.Full.mixer_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1114/1116] Built SquareGrowth (3.5s)
+info: SquareGrowth.lean:172:0: 'SquareBijection.Full.disp_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareGrowth.lean:173:0: 'SquareBijection.Full.count_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareGrowth.lean:174:0: 'SquareBijection.Full.powers_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareGrowth.lean:175:0: 'SquareBijection.Full.upper_from_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1115/1116] Built SquareCertificate (3.1s)
+info: SquareCertificate.lean:91:0: 'SquareBijection.Full.tuple_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareCertificate.lean:92:0: 'SquareBijection.Full.revised_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareCertificate.lean:93:0: 'SquareBijection.Full.upper_from_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (1116 jobs).

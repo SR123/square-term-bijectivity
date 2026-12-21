@@ -1,51 +1,137 @@
-Verification (UTC) 2026-11-22T13:39:33+00:00
+CheckCertificate.lean: OK
+Cycle372Collision.lean: OK
+PaperTriple.lean: OK
+SquareCertificate.lean: OK
+SquareDispersion.lean: OK
+SquareGap.lean: OK
+SquareGroups.lean: OK
+SquareGrowth.lean: OK
+SquareMix.lean: OK
+SquareOccurrence.lean: OK
+SquareReduction.lean: OK
+SquareSizes.lean: OK
+SquareSoundness.lean: OK
+SquareTerms.lean: OK
+SquareWitness.lean: OK
+lakefile.toml: OK
+lake-manifest.json: OK
+lean-toolchain: OK
+verify.sh: OK
+upstream/LICENSE: OK
+upstream/NOTICE.md: OK
 Lean (version 4.26.0, arm64-apple-darwin24.6.0, commit d8204c9fd894f91bbb2cdfec5912ec8196fd8562, Release)
-Mathlib v4.26.0, pinned to 2df2f0150c275ad53cb3c90f7c98ec15a56a1a67.
-Eight project modules compiled from source into an empty directory with warnings treated as errors.
-
-PASS  Cycle372Collision.lean  sha256 f08fa6e98afd3bc7a79d133b68d7589b5c94637dbfd12179298b30fbdc430056
-'Cycle372.exclusive' depends on axioms: [propext]
-'Cycle372.constancy' depends on axioms: [propext]
-'Cycle372.compile_identity' depends on axioms: [propext]
-'Cycle372.decoder_left' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Cycle372.decoder_right' depends on axioms: [propext, Classical.choice, Quot.sound]
-PASS  SquareGroups.lean  sha256 8fd370eb530a4dac870af7ac46c07ad7a75ee5fd0a5afecb32eb80bdec180f98
-PASS  SquareTerms.lean  sha256 b2a4af99eaaac8ae744cf4b13bf5760f71aea924c97943426ba4472c8ebd96b9
-PASS  SquareSoundness.lean  sha256 76464786f3b5c9d2f35499c67414e9e02a97b7fd0f52f98a1003d82174e4cc9c
-PASS  SquareWitness.lean  sha256 eb57be0b1d1466e0dbccd467162ef6f10ee9adf214f2e001402c7fed3242f2e2
-PASS  SquareReduction.lean  sha256 96b04ba558ad420eecc5c30466df4e2153cedc18e6604079d3cda66cd5104e1d
-'SquareBijection.compiledTriple_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SquareBijection.arbitraryFiniteCarrier_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
-PASS  PaperTriple.lean  sha256 a6f9a87f06907f4b08f73e8930e38b43d79b477ec87d76de90041ed7dc9b3e67
-'SquareBijection.PaperTriple.finiteHom_passes_at_its_order' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SquareBijection.PaperTriple.originalTriple_iff_finiteQuotient' depends on axioms: [propext,
+ℹ [1101/1116] Built Cycle372Collision (1.1s)
+info: Cycle372Collision.lean:67:0: 'Cycle372.exclusive' depends on axioms: [propext]
+info: Cycle372Collision.lean:68:0: 'Cycle372.constancy' depends on axioms: [propext]
+info: Cycle372Collision.lean:84:0: 'Cycle372.compile_identity' depends on axioms: [propext]
+info: Cycle372Collision.lean:127:0: 'Cycle372.decoder_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Cycle372Collision.lean:128:0: 'Cycle372.decoder_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+✔ [1102/1116] Built SquareGroups (2.7s)
+✔ [1103/1116] Built SquareTerms (3.1s)
+✔ [1104/1116] Built SquareSoundness (3.1s)
+✔ [1105/1116] Built SquareWitness (3.2s)
+ℹ [1106/1116] Built SquareReduction (3.0s)
+info: SquareReduction.lean:37:0: 'SquareBijection.compiledTriple_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareReduction.lean:38:0: 'SquareBijection.arbitraryFiniteCarrier_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1107/1116] Built SquareGap (3.9s)
+info: SquareGap.lean:161:0: 'SquareBijection.exact_maximum_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareGap.lean:162:0: 'SquareBijection.decoder_attains_image' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareGap.lean:163:0: 'SquareBijection.padded_exact_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareGap.lean:164:0: 'SquareBijection.oneUnit_iff_cutExponent' depends on axioms: [propext, Quot.sound]
+ℹ [1108/1116] Built PaperTriple (4.1s)
+info: PaperTriple.lean:247:0: 'SquareBijection.PaperTriple.finiteHom_passes_at_its_order' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PaperTriple.lean:249:0: 'SquareBijection.PaperTriple.originalTriple_iff_finiteQuotient' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-PASS  SquareGap.lean  sha256 32a3c3984bf024802e17785ceba0b1e50ed60de716a6fe9274b60fe4c914a5d0
-'SquareBijection.exact_maximum_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SquareBijection.decoder_attains_image' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SquareBijection.padded_exact_iff_finiteQuotient' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SquareBijection.oneUnit_iff_cutExponent' depends on axioms: [propext, Quot.sound]
-
-Signatures in the fresh build:
-SquareBijection.PaperTriple.originalTriple_iff_finiteQuotient {m : ℕ} (rels : List (Word m)) (w : Word m) :
-  (∃ A x, ∃ (_ : Nontrivial A), ∃ I, Function.Bijective (PaperTriple.run I (PaperTriple.compile rels w))) ↔
-    DisequalityDispersion.HasFiniteQuotient rels w
-SquareBijection.PaperTriple.finiteHom_passes_at_its_order {m : ℕ} {Q : Type} [Group Q] [Fintype Q]
-  (rels : List (Word m)) (w : Word m) (φ : DisequalityDispersion.WordPresentation rels →* Q)
-  (hw : φ (DisequalityDispersion.presentedWord rels w) ≠ 1) :
-  ∃ I, Function.Bijective (PaperTriple.run I (PaperTriple.compile rels w))
-SquareBijection.compiledTriple_iff_finiteQuotient {m : ℕ} (rels : List (Word m)) (w : Word m) :
-  HasBijectiveInterpretation (compile rels w) ↔ DisequalityDispersion.HasFiniteQuotient rels w
-SquareBijection.arbitraryFiniteCarrier_iff_finiteQuotient {m : ℕ} (rels : List (Word m)) (w : Word m) :
-  (∃ A x, ∃ (_ : Nontrivial A), ∃ I, Function.Bijective (run I (compile rels w))) ↔
-    DisequalityDispersion.HasFiniteQuotient rels w
-SquareBijection.exact_maximum_iff_finiteQuotient {m : ℕ} (rels : List (Word m)) (w : Word m) (k : ℕ) :
-  (∃ n, 2 ≤ n ∧ n ^ (3 + k) ≤ paddedDispersion n k (compile rels w)) ↔ DisequalityDispersion.HasFiniteQuotient rels w
-SquareBijection.padded_exact_iff_finiteQuotient {m : ℕ} (rels : List (Word m)) (w : Word m) (k : ℕ) :
-  (∃ n, 2 ≤ n ∧ ∃ I, n ^ (3 + k) ≤ (Finset.image (padded (run I (compile rels w)) I.o) Finset.univ).card) ↔
-    DisequalityDispersion.HasFiniteQuotient rels w
-SquareBijection.oneUnit_iff_cutExponent (delta : ℕ → ℕ) (rho d : ℕ) (cut : ∀ (n : ℕ), 2 ≤ n → delta n ≤ n ^ rho)
-  (routing : ∃ K N, ∀ (n : ℕ), N ≤ n → n ^ rho ≤ K * delta n) : (∃ n, 2 ≤ n ∧ n ^ d + 1 ≤ delta n) ↔ d + 1 ≤ rho
-SquareBijection.decoder_attains_image {X Y : Type} [Fintype X] [Nonempty X] [DecidableEq X] [DecidableEq Y]
-  (f : X → Y) : ∃ g, (recovered f g).card = (Finset.image f Finset.univ).card
+ℹ [1110/1116] Built SquareSizes (3.3s)
+info: SquareSizes.lean:139:0: 'SquareBijection.cyclic_at_size' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareSizes.lean:140:0: 'SquareBijection.triple_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareSizes.lean:141:0: 'SquareBijection.padded_sizes' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1111/1116] Built SquareOccurrence (3.4s)
+info: SquareOccurrence.lean:174:0: 'SquareBijection.Full.every_variable' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1112/1116] Built SquareMix (2.9s)
+info: SquareMix.lean:114:0: 'SquareBijection.Full.run_tuple' depends on axioms: [propext, Quot.sound]
+info: SquareMix.lean:115:0: 'SquareBijection.Full.mix_bijective' depends on axioms: [propext, Quot.sound]
+ℹ [1113/1116] Built SquareDispersion (3.8s)
+info: SquareDispersion.lean:144:0: 'SquareBijection.Full.count_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareDispersion.lean:145:0: 'SquareBijection.Full.tuple_eventual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareDispersion.lean:146:0: 'SquareBijection.Full.tuple_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareDispersion.lean:147:0: 'SquareBijection.Full.full_reduction' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareDispersion.lean:148:0: 'SquareBijection.Full.mixer_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1114/1116] Built SquareGrowth (3.8s)
+info: SquareGrowth.lean:172:0: 'SquareBijection.Full.disp_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareGrowth.lean:173:0: 'SquareBijection.Full.count_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareGrowth.lean:174:0: 'SquareBijection.Full.powers_infinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareGrowth.lean:175:0: 'SquareBijection.Full.upper_from_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [1115/1116] Built SquareCertificate (3.1s)
+info: SquareCertificate.lean:91:0: 'SquareBijection.Full.tuple_recovery' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareCertificate.lean:92:0: 'SquareBijection.Full.revised_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SquareCertificate.lean:93:0: 'SquareBijection.Full.upper_from_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (1116 jobs).
+PASS Cycle372Collision (35 declarations)
+PASS SquareGroups (35 declarations)
+PASS SquareTerms (223 declarations)
+PASS SquareSoundness (5 declarations)
+PASS SquareWitness (43 declarations)
+PASS SquareReduction (5 declarations)
+PASS PaperTriple (272 declarations)
+PASS SquareGap (25 declarations)
+PASS SquareSizes (22 declarations)
+PASS SquareOccurrence (177 declarations)
+PASS SquareMix (29 declarations)
+PASS SquareDispersion (27 declarations)
+PASS SquareGrowth (27 declarations)
+PASS SquareCertificate (7 declarations)
+PASS 14 modules, 932 declarations. Transitive axioms: [Classical.choice, propext, Quot.sound]
+def SquareBijection.ThreeSizes : (ℕ → Prop) → Prop → Prop :=
+fun P B => ((∃ n, 2 ≤ n ∧ P n) ↔ B) ∧ ({n | 2 ≤ n ∧ P n}.Infinite ↔ B) ∧ ((∃ N, ∀ (n : ℕ), N ≤ n → P n) ↔ B)
+SquareBijection.cyclic_at_size {Q : Type} [Group Q] {n m : ℕ} [NeZero n] [Fintype Q] (rels : List (Word m)) (w : Word m)
+  (g : Fin m → Q) (hr : ∀ r ∈ rels, DisequalityDispersion.groupWord g r = 1)
+  (hw : DisequalityDispersion.groupWord g w ≠ 1) (hn : max (Fintype.card Q) (2 * m + 1) ≤ n) :
+  ∃ H, Function.Bijective (run (cyclic H) (compile rels w))
+SquareBijection.triple_sizes {m : ℕ} (rels : List (Word m)) (w : Word m) :
+  ThreeSizes (fun n => ∃ I, Function.Bijective (run I (compile rels w)))
+    (DisequalityDispersion.HasFiniteQuotient rels w)
+SquareBijection.padded_sizes {m : ℕ} (rels : List (Word m)) (w : Word m) (k : ℕ) :
+  ThreeSizes (fun n => n ^ (3 + k) ≤ paddedDispersion n k (compile rels w))
+    (DisequalityDispersion.HasFiniteQuotient rels w)
+SquareBijection.Full.every_variable {m : ℕ} (k : ℕ) (rels : List (Word m)) (w : Word m) (v j : Ix (k + 3)) :
+  occurs v (tuple k (compile rels w) j)
+SquareBijection.Full.run_tuple {A : Type} (I : Tables A) (s : Triple SquareBijection.Expr) (k : ℕ) :
+  denote I (tuple k s) = graph I.D ∘ block k (run I s) ∘ project I.D
+SquareBijection.Full.mix_bijective {n : ℕ} [NeZero n] (d : ℕ) : Function.Bijective (mix fun x1 x2 => x1 - x2)
+SquareBijection.Full.count_bound {n : ℕ} (I : Tables (Fin n)) (s : Triple SquareBijection.Expr) (k : ℕ) :
+  count I (tuple k s) ≤ (Finset.image (run I s) Finset.univ).card * n ^ k
+SquareBijection.Full.full_reduction {m : ℕ} (rels : List (Word m)) (w : Word m) (k : ℕ) :
+  (∀ (v j : Ix (k + 3)), occurs v (tuple k (compile rels w) j)) ∧
+    (∀ (n : ℕ), disp (tuple k (compile rels w)) n ≤ n ^ (k + 3)) ∧
+      ThreeSizes (fun n => n ^ (k + 3) ≤ disp (tuple k (compile rels w)) n)
+        (DisequalityDispersion.HasFiniteQuotient rels w)
+SquareBijection.Full.tuple_recovery {n : ℕ} [NeZero n] (k : ℕ) (I : Tables (Fin n)) (hD : I.D = fun x1 x2 => x1 - x2)
+  (s : Triple SquareBijection.Expr) (u v : Ix (k + 3) → Fin n) (i : Ix (k + 3))
+  (h : ∀ (j : Ix (k + 3)), j ≠ i → denote I (tuple k s) u j = denote I (tuple k s) v j) :
+  denote I (tuple k s) u = denote I (tuple k s) v
+SquareBijection.Full.mixer_full {n : ℕ} (d : ℕ) (hn : 2 ≤ n) :
+  (∀ (v j : Ix d), occurs v (mix Term.D Term.var j)) ∧
+    disp (mix Term.D Term.var) n = n ^ (d + 1) ∧ n ^ d + 1 ≤ disp (mix Term.D Term.var) n
+SquareBijection.Full.count_power {V W : Type} {n j : ℕ} [Fintype V] [DecidableEq V] [Fintype W] (T : W → Full.Term V)
+  (I : Tables (Fin n)) (e : Fin (n ^ j) ≃ (Fin j → Fin n)) : count (powerTables I e) T = count I T ^ j
+SquareBijection.Full.powers_infinite {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] (T : W → Full.Term V)
+  (d ε : ℕ) (hε : ε ≤ 1) : (∃ n, 2 ≤ n ∧ n ^ d + ε ≤ disp T n) ↔ {n | 2 ≤ n ∧ n ^ d + ε ≤ disp T n}.Infinite
+SquareBijection.upper_sizes (delta : ℕ → ℕ) (rho d : ℕ) (cut : ∀ (n : ℕ), 2 ≤ n → delta n ≤ n ^ rho)
+  (routing : ∃ K N, ∀ (n : ℕ), N ≤ n → n ^ rho ≤ K * delta n) : ThreeSizes (fun n => n ^ d + 1 ≤ delta n) (d + 1 ≤ rho)
+SquareBijection.Full.upper_from_cut {V W : Type} [Fintype V] [DecidableEq V] [Fintype W] (T : W → Full.Term V)
+  (s rho d : ℕ) (hs : 0 < s) (cut : ∀ (n : ℕ), 2 ≤ n → disp T n ≤ n ^ rho)
+  (tagged : ∀ (b : ℕ), 2 ≤ b → b ^ rho ≤ disp T (s * b)) : ThreeSizes (fun n => n ^ d + 1 ≤ disp T n) (d + 1 ≤ rho)
+SquareBijection.Full.revised_certificate {m : ℕ} (rels : List (Word m)) (d : ℕ) (hd : 3 ≤ d) :
+  Fintype.card (Ix d) = d + 1 ∧
+    ∃ build,
+      ∀ (w : Word m),
+        (∀ (v j : Ix d), occurs v (build w j)) ∧
+          (∀ (n : ℕ), disp (build w) n ≤ n ^ d) ∧
+            (DisequalityDispersion.HasFiniteQuotient rels w → ∃ N, ∀ (n : ℕ), N ≤ n → disp (build w) n = n ^ d) ∧
+              (¬DisequalityDispersion.HasFiniteQuotient rels w → ∀ (n : ℕ), 2 ≤ n → disp (build w) n < n ^ d) ∧
+                ThreeSizes (fun n => n ^ d ≤ disp (build w) n) (DisequalityDispersion.HasFiniteQuotient rels w)
+'SquareBijection.Full.revised_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SquareBijection.Full.upper_from_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+Certificate checks passed.

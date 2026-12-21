@@ -1,6 +1,6 @@
 name = "SquareTermBijection"
-version = "1.0.0"
-defaultTargets = ["PaperTriple", "SquareGap"]
+version = "1.1.0"
+defaultTargets = ["PaperTriple", "SquareCertificate"]
 
 [[require]]
 name = "mathlib"
@@ -30,3 +30,21 @@ name = "SquareGap"
 
 [[lean_lib]]
 name = "PaperTriple"
+
+[[lean_lib]]
+name = "SquareSizes"
+
+[[lean_lib]]
+name = "SquareOccurrence"
+
+[[lean_lib]]
+name = "SquareMix"
+
+[[lean_lib]]
+name = "SquareDispersion"
+
+[[lean_lib]]
+name = "SquareGrowth"
+
+[[lean_lib]]
+name = "SquareCertificate"

@@ -2,13 +2,12 @@
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern,microtype}
-\usepackage[margin=24mm,top=22mm,bottom=23mm]{geometry}
+\usepackage[margin=24mm,top=22mm,bottom=20mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,enumitem}
-\usepackage[hidelinks,pdftitle={Undecidability of the square term matrix problem},pdfauthor={Søren Riis}]{hyperref}
+\usepackage[hidelinks,pdftitle={Finite bijectivity of term maps and a one-unit gap in dispersion},pdfauthor={Søren Riis}]{hyperref}
 \setlist{nosep,leftmargin=*}
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
 \newtheorem{proposition}[theorem]{Proposition}
 \DeclareMathOperator{\Disp}{Disp}
 \DeclareMathOperator{\Sym}{Sym}
@@ -22,53 +21,196 @@
 \newcommand{\word}[1]{[#1]}
 \newcommand{\step}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
 \setlength{\emergencystretch}{1.5em}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Undecidability of the square term matrix problem\par}
+{\LARGE\bfseries Finite bijectivity of term maps\\[2pt]and a one-unit gap in dispersion\par}
 \medskip
 {\large S{\o}ren Riis\par}
 \smallskip
 {\small School of Electronic Engineering and Computer Science, Queen Mary University of London\par}
 \end{center}
 \begin{abstract}
-Can three given terms in three variables define a bijection of \(A^3\) for some finite set \(A\) with at least two elements, when each operation symbol can be assigned any table? This problem is undecidable, even for a fixed signature of one constant and three binary operations. The proof uses a marker lemma that makes bijectivity force a pointwise identity. With affine operations over finite vector spaces, the decision problem is polynomial-time solvable. For each fixed \(d\ge3\), the undecidability theorem also gives a one-unit gap: deciding whether a term tuple can attain at least \(n^d\) distinct outputs for some alphabet size \(n\ge2\) is undecidable, whereas deciding whether it can attain at least \(n^d+1\) is polynomial-time solvable. The main reduction and the padding argument have been formalised and verified in Lean~4.
+Given four terms in four variables, can they attain at least \(n^3\)
+distinct output tuples on some alphabet of size \(n\ge2\), with one
+table for each operation symbol? This is undecidable. Raising the
+threshold to \(n^3+1\) gives a deterministic polynomial-time problem.
+For every fixed \(d\ge3\) the same separation holds at \(n^d\) and
+\(n^d+1\) for \(d+1\) terms in \(d+1\) variables, even when every
+variable occurs in every term. Both classifications persist if success
+is required at infinitely many sizes or at every sufficiently large
+size. A minimum-cut computation decides whether the dispersion can
+exceed \(n^d\), whereas deciding whether it can reach \(n^d\) is
+undecidable. The reduction uses the undecidability of finite
+bijectivity, which we prove for three terms in three variables over
+a fixed signature of one constant and three binary operations. A collision argument forces pointwise identities and
+encodes survival of a word in a finite quotient of a fixed group.
 \end{abstract}
-\noindent{\small\emph{2020 Mathematics Subject Classification.} 03D35 (primary); 20F10 (secondary).\par}
+
+\noindent{\small\emph{2020 Mathematics Subject Classification.}
+03D35 (primary), 03D15, 03C13, 08A40, 20F10 (secondary).\par}
+\noindent{\small\emph{Key words and phrases.}
+Undecidability, term coding, dispersion, finite algebras, finite quotients of groups.\par}
 
 \section{Introduction}
-Write down three expressions in the variables \(x,y,z\), for instance
+
+How much can one extra output change a decision problem?
+Consider four expressions in four variables. Replace each operation
+symbol by a table on an \(n\)-element set, using the same table at
+every occurrence of that symbol. Count the distinct quadruples
+obtained as the inputs run through all \(n^4\) possibilities.
+We compare two targets for this count, \(n^3\) and \(n^3+1\).
+At any specified size one can search all tables. The question is
+whether some size \(n\ge2\) works.
+
+More generally, let \(T=(t_1,\ldots,t_r)\) be a tuple of terms in
+\(k\) listed variables over a finite signature. An interpretation
+\(\A\) on a finite set \(A\) assigns a total operation of the prescribed arity to each
+operation symbol and a point to each constant. It gives a map
+\(T^\A\colon A^k\to A^r\). We call the tuple \emph{ordinary} to
+emphasise that all inputs are allowed, even if some variables are
+unused. Its \emph{dispersion} at size \(n\) is
+\[
+ \Disp_n(T)=\max_{\A:\,|A|=n}|\im T^\A|.
+\]
+Write \(\Sigma\) for the signature consisting of one constant \(o\)
+and three binary symbols \(D,G,H\).
+
+\begin{theorem}[The one-unit gap]\label{thm:gap}
+Fix an integer \(d\ge3\). Given an ordinary term tuple \(T\), the following
+problems have the indicated complexities.
+\[
+\begin{array}{l@{\qquad}l}
+ \exists n\ge2\quad \Disp_n(T)\ge n^d
+      &\text{undecidable},\\[2pt]
+ \exists n\ge2\quad \Disp_n(T)\ge n^d+1
+      &\text{decidable in deterministic polynomial time}.
+\end{array}
+\]
+The same classifications hold for \emph{infinitely many} \(n\)
+and for \emph{every sufficiently large} \(n\) in place of
+\emph{some} \(n\ge2\). In all three cases they hold even for
+\(d+1\) terms in \(d+1\) variables over \(\Sigma\) with every
+variable occurring in every term.
+\end{theorem}
+
+The interpretation may vary with \(n\). The occurrence condition is
+syntactic. The extra unit counts one more distinct value of the whole
+tuple, with the number of coordinates unchanged.
+
+A witness with \(M\) outputs on \(n\) points gives \(M^j\) outputs
+on \(n^j\) points for each \(j\ge1\) by taking direct powers, since
+the \(j\) input tuples can be chosen independently. Both
+\(M\ge n^d\) and \(M>n^d\) are preserved under powers. Thus for
+either target, success at some size \(n\ge2\) is equivalent to
+success at infinitely many sizes. The assertion for all sufficiently
+large sizes needs a further argument.
+
+\step{Why exceeding \(n^d\) is easier.}
+The minimum term cut \(\rho\), computable by max-flow, gives the upper
+bound \(n^\rho\) on dispersion and a lower bound of the same order
+for large \(n\) \cite{RG,TC}. Thus \(\rho>d\) suffices for
+\(n^d+1\) outputs at all large sizes, and \(\rho\le d\) rules them
+out at every size. At \(\rho=d\), reaching \(n^d\) means attaining the cut
+bound itself. This is where undecidability enters.
+
+\step{Finite bijectivity.}
+For a \emph{square term matrix}, a tuple of \(k\) terms in \(k\) variables, attaining \(n^k\) outputs
+means that the term map permutes \(A^k\). For example, consider
 \begin{equation}\label{eq:ex}
  t_1=f(x,y),\qquad t_2=f(y,z),\qquad t_3=f(x,z).
 \end{equation}
-Choose a finite alphabet \(A\) and a table \(f\colon A^2\to A\), shared by all three occurrences. Can the outputs determine the inputs? Addition modulo~\(3\) works: \(t_1-t_2+t_3=2x\), which recovers \(x\) and then \(y,z\). With subtraction modulo \(n\), the outputs satisfy \(t_3=t_1+t_2\) and cannot fill \(A^3\) for \(n\ge2\). The choice of table matters.
+Addition modulo \(3\) works, since \(t_1-t_2+t_3=2x\) recovers
+\(x\) and hence \(y,z\). With subtraction modulo \(n\) the outputs
+satisfy \(t_3=t_1+t_2\), so the map cannot be onto for \(n\ge2\).
 
-More generally, an interpretation \(\A\) assigns a table to each operation symbol and an element of \(A\) to each constant. A tuple \(T=(t_1,\ldots,t_r)\) in \(k\) listed variables defines a map \(T^\A\colon A^k\to A^r\) on all inputs, even if some variables are unused. We call such a tuple \emph{ordinary}, and call it a \emph{square term matrix} when \(r=k\). The finite square term matrix problem asks whether some interpretation makes \(T^\A\) bijective on \(A^k\) for some finite \(A\) with \(|A|\ge2\). At each size one can search all tables. The question is whether there is an algorithm that also terminates on negative instances.
-
-\begin{theorem}\label{thm:main}
-The finite square term matrix problem is undecidable for \(k=3\), with the signature fixed to one constant \(o\) and three binary symbols \(D,G,H\). The same holds for every fixed \(k\ge3\).
+\begin{theorem}[Finite bijectivity]\label{thm:main}
+For every fixed \(k\ge3\), given \(k\) terms \(t_1,\ldots,t_k\)
+over \(\Sigma\) in \(k\) listed variables, it is undecidable whether
+there exists a finite \(\Sigma\)-algebra \(\A\) with \(|A|\ge2\)
+such that \(T^\A\) is bijective.
+Equivalently, it is undecidable whether the identities
+\begin{equation*}\tag{\(\ast\)}\label{eq:ids}
+ h_i(t_1,\ldots,t_k)\approx x_i\qquad(1\le i\le k)
+\end{equation*}
+have a finite model of size at least two, where \(h_1,\ldots,h_k\) are fresh
+\(k\)-ary operation symbols.
 \end{theorem}
 
-For affine operations on finite vector spaces, a determinant or a noncommutative rank test decides the corresponding existence question, even when the field and dimension can vary (Proposition~\ref{prop:linear}). For arbitrary tables Theorem~\ref{thm:main} rules out any computable bound on the least witness size for positive instances.
+Indeed, the \emph{decoders} \(h_i\) give a left inverse on the
+whole cube. Injectivity then implies bijectivity, and conversely
+the inverse supplies the unique expansion. This is the finite
+one-sided version of \cite[Remark~6.2]{TC}. For a fixed square tuple,
+the finite algebras on which it is bijective, including the singleton,
+form a pseudovariety. Injectivity passes to subalgebras, surjectivity
+passes to homomorphic images, and both pass to finite products.
 
-Section~7 of \cite{early} outlined how undecidability of the square term matrix problem would yield a one-unit gap in the number of outputs. The three-variable case was posed explicitly in \cite[Problem~6.1]{TC}, and \cite[Theorem~1.1]{oneunit} established a gap for inputs restricted by disequality tests, with a Lean-checked reduction. Theorem~\ref{thm:main} yields the gap on the full cube in Corollary~\ref{cor:gap}.
+\step{Background.}
+Trakhtenbrot~\cite{Tr} proved undecidability of finite satisfiability
+for first-order sentences. McKenzie~\cite{McK} proved undecidability
+of finite nontrivial satisfiability for a single identity in one
+binary operation. Neither result supplies a reduction to the special
+form~\eqref{eq:ids}, in which the only requirement is that one common
+tuple admit a left inverse.
 
-Undecidability for finite models goes back to Trakhtenbrot~\cite{Tr}, and McKenzie~\cite{McK} proved undecidability for finite nontrivial models of a single identity in one binary operation. A direct use of these results would require a way to impose identities. Here the entire requirement is that one map of a cube be bijective. A triple that copies two inputs and passes the third through a row of a table can force that row to be onto. Several rows can be onto, leaving the row index undetermined \cite[Section~7.4]{TC}.
+The finite square term matrix problem arose in term coding.
+Section~7 of \cite{early} proposed deriving a one-unit gap from
+undecidability of finite bijectivity. An earlier proof sketch of
+undecidability was withdrawn \cite[Remark~7.1]{TC}. The question for \(k=3\)
+was posed explicitly in \cite[Problem~6.1]{TC}.
+The gap in \cite[Theorem~1.1]{oneunit} compares \(n^d-n^{d-1}\)
+and \(n^d-n^{d-1}+1\) for fixed \(d\ge2\) on inputs restricted by
+disequalities. Theorem~\ref{thm:gap} gives the gap at a pure power
+on the full cube for \(d\ge3\).
 
-The marker lemma makes one value available in only one row: a second occurrence in another row would produce a collision. Now all rows required to be onto must have the same index. A column test then turns equality of row indices into a pointwise identity. The forcing step resisted sustained proof search with the AI systems GPT-6.2 Astra and Claude Fable~5.2. The marker argument emerged through further interactive work.
+For \(k=1\), occurrence of the variable suffices at every size
+\cite[Corollary~7.1]{TC}. Order the alphabet, interpret every constant
+as its least element and each positive-arity operation as maximum.
+A term containing \(x\) then evaluates to \(x\), whereas a ground
+term is constant. For two terms in two variables I know of no
+decision procedure or undecidability proof for the general problem
+\cite[Remark~6.5 and \S7.1]{TC}. For affine interpretations over
+finite vector spaces, even with the field and dimension allowed to
+vary, Proposition~\ref{prop:linear} gives a polynomial-time algorithm.
 
-\pagebreak[2]
-By Slobodskoi's theorem~\cite{Sl} in the form of Bridson and Wilton \cite[Theorem~2.1]{BW}, fix a finite presentation \(P=\langle g_1,\ldots,g_m\mid r_1,\ldots,r_\ell\rangle\) for which it is undecidable whether a word \(w\) has nonidentity image in some finite quotient. We say that such a word \emph{survives}, and write \(P\) for the group too. The reduction constructs three terms \(T_w\) with
+\step{The reduction.}
+Bridson and Wilton \cite[Theorem~2.1]{BW} extract the following
+result from Slobodskoi's proof of undecidability of the universal
+theory of finite groups~\cite{Sl}. There is a fixed finite presentation
+\(P=\langle g_1,\ldots,g_m\mid r_1,\ldots,r_\ell\rangle\)
+for which it is undecidable whether an input word \(w\) has
+nonidentity image in some finite quotient. We say that such a word
+\emph{survives}, and write \(P\) for the group too. We construct a
+triple \(T_w\) over \(\Sigma\) with
 \begin{equation}\label{eq:equiv}
- T_w^\A \text{ is bijective for some finite } A,\ |A|\ge2
- \quad\Longleftrightarrow\quad w \text{ survives in a finite quotient of } P.
+ \exists\,\A\text{ finite},\ |A|\ge2,\ T_w^\A\text{ bijective}
+ \quad\Longleftrightarrow\quad w\text{ survives in a finite quotient of }P.
 \end{equation}
-The triple \(T_w\) is a composite of simpler triples called \emph{tests}, with the outputs of each test substituted into the next. An interpretation \emph{passes} a test if its map \(A^3\to A^3\) is bijective. On a finite cube, injectivity or surjectivity suffices, and the composite is bijective exactly when every test passes.
+The triple is a composite of simpler triples called \emph{tests},
+with the outputs of each test substituted into the next.
+An interpretation \emph{passes} a test if its map \(A^3\to A^3\)
+is bijective. On a finite cube the composite is bijective exactly
+when every test passes.
+
+A test that copies two inputs and passes the third through a row of
+a table can force that row to be onto. Several rows can be onto,
+leaving the row index undetermined \cite[\S7.4]{TC}. The marker
+lemma in Section~\ref{sec:force} confines one value to a single row
+by exhibiting a collision if it occurs elsewhere. Every row required
+to be onto must now have that index. A column test turns equality of
+indices into a pointwise identity. Section~\ref{sec:reduction} uses
+these identities to impose the relators and shows that a surviving
+word gives witnesses at every sufficiently large size.
+Section~\ref{sec:gap} deduces Theorem~\ref{thm:gap}.
+
 
 \section{How bijectivity forces an equation}\label{sec:force}
-\enlargethispage{\baselineskip}
 We want to enforce the group relations through bijectivity. On a finite set \(A\), our test for a unary term \(t\) will pass exactly when \(t(x)=x\) for every \(x\in A\), once the preliminary tests below pass. This lets us make two letter maps inverses by testing their compositions in both orders, and impose each relator by testing the composition of its letters.
 
-Fix an interpretation on a finite set \(A\), \(|A|\ge2\). Write \(o\) for its chosen point and \(D,G\) for its binary tables. \emph{Row} \(z\) of \(G\) is \(s\mapsto G(z,s)\); \emph{column} \(j\) of \(D\) is \(i\mapsto D(i,j)\).
+Fix an interpretation on a finite set \(A\), \(|A|\ge2\). Write \(o\) for its chosen point and \(D,G\) for its binary tables. \emph{Row} \(z\) of \(G\) is \(s\mapsto G(z,s)\). \emph{Column} \(j\) of \(D\) is \(i\mapsto D(i,j)\).
 
 Put \(L_{a,z}(s)=D(a,G(z,s))\) and \(U_a=L_{a,o}\), with powers denoting repeated application. The first two tests on \(A^3\) are
 \begin{align}
@@ -76,14 +218,14 @@ Put \(L_{a,z}(s)=D(a,G(z,s))\) and \(U_a=L_{a,o}\), with powers denoting repeate
  M(a,u,z)&=\bigl(a,U_u^2(y),U_u^2(L_{u,z}(y))\bigr),
        &y&=L_{a,z}^2(U_a(o)).\label{eq:mark}
 \end{align}
-The \emph{column test} \(C\) copies \(j,k\), so it passes exactly when every column of \(D\) is a permutation. The \emph{marker test} \(M\) starts from \(U_a(o)=D(a,G(o,o))\); we call \(G(o,o)\) the \emph{marker}.
+The \emph{column test} \(C\) copies \(j,k\), so it passes exactly when every column of \(D\) is a permutation. The \emph{marker test} \(M\) starts from \(U_a(o)=D(a,G(o,o))\). We call \(G(o,o)\) the \emph{marker}.
 
 \begin{lemma}[Marker lemma]\label{lem:marker}
 If both \(C^\A\) and \(M^\A\) are bijections of \(A^3\), then each column \(D^\A(-,j)\) is a permutation of \(A\) and the marker \(G^\A(o^\A,o^\A)\) occurs only in row \(o^\A\) of \(G^\A\). Hence every surjective row of \(G^\A\) has index \(o^\A\).
 \end{lemma}
 If another row contains the marker, it can imitate row \(o\) and cause a collision.
 \begin{proof}
-Suppose \(G(c,s)=G(o,o)\) with \(c\ne o\). Since \(C\) makes each column a permutation, choose \(a\) with \(U_a(o)=D(a,G(o,o))=s\). Then \(L_{a,c}(s)=D(a,G(c,s))=s\). Put \(h=U_a^2(s)\) and choose \(v\) with \(U_v(h)=D(v,G(o,h))=h\), again by column surjectivity. Compare two inputs of \eqref{eq:mark}:
+Suppose \(G(c,s)=G(o,o)\) with \(c\ne o\). Since \(C\) makes each column a permutation, choose \(a\) with \(U_a(o)=D(a,G(o,o))=s\). Then \(L_{a,c}(s)=D(a,G(c,s))=s\). Put \(h=U_a^2(s)\) and choose \(v\) with \(U_v(h)=D(v,G(o,h))=h\), again by column surjectivity. Two inputs of \eqref{eq:mark} now give the same output.
 \[
 \begin{array}{@{}l@{\qquad}l@{\qquad}l@{}}
  \text{input} & \text{value of } y & \text{output of } M\\ \hline
@@ -122,12 +264,12 @@ Necessity was proved above. For sufficiency, one pair of tables works for \emph{
 \[
  D(i,j)=i-j,\qquad G(0,s)=-s,\qquad G(z,s)=-z\quad(z\ne0).
 \]
-These formulas specify tables; no arithmetic is assumed of an arbitrary interpretation. The columns of \(D\) are permutations, and \(D(x,x)=0\), so \(C\) passes and all the required row tests send \((x,v,z)\) to \((x,-v,z)\).
+These formulas specify tables. No arithmetic is assumed of an arbitrary interpretation. The columns of \(D\) are permutations, and \(D(x,x)=0\), so \(C\) passes and all the required row tests send \((x,v,z)\) to \((x,-v,z)\).
 
 To check \(M\), note that \(L_{a,0}(s)=a+s\) and \(L_{a,z}(s)=a+z\) for \(z\ne0\). Its last two outputs \((X,Y)\) are \((2u+3a,3u+3a)\) if \(z=0\) and \((2u+a+z,3u+z)\) otherwise. Recover \(z=3X-2Y-3a\), then \(u=Y-X\) if \(z=0\) and \(u=Y-X+a\) otherwise. For \(E_b\), with \(\beta\ne0\) the label of \(b\), the outputs \(X=-v-s,\ Y=-\beta-s\) determine \(s=-\beta-Y\) and \(v=-X-s\). Neither inverse requires division.
 
 \section{From a group word to three terms}\label{sec:reduction}
-Number the signed letters of \(P\) as \(\lambda_1,\ldots,\lambda_{2m}\). The single symbol \(H\) provides a unary term for each of them: the ground term \(c_j\) is a \emph{tag} selecting the row of \(H\) that acts as \(\lambda_j\). Set
+Number the signed letters of \(P\) as \(\lambda_1,\ldots,\lambda_{2m}\). The single symbol \(H\) provides a unary term for each of them. The ground term \(c_j\) is a \emph{tag} selecting the row of \(H\) that acts as \(\lambda_j\). Set
 \[
  c_0=o,\quad c_j=H(o,c_{j-1})\quad(1\le j\le2m),\qquad S_{\lambda_j}(x)=H(c_j,x).
 \]
@@ -140,12 +282,12 @@ For a word \(v=\lambda_{i_1}\cdots\lambda_{i_s}\), let \(\word v=S_{\lambda_{i_1
 and \(E_b\) with \(b=\word w(o)\). The terms in \eqref{eq:laws} and the ground term \(b\) involve only \(H,o\).
 
 \begin{proof}[Proof of \eqref{eq:equiv} and Theorem~\ref{thm:main}]
-\textbf{From a bijection to a quotient: arbitrary tables.}
+\textbf{From a bijection to a quotient.}
 Let \(\A\) be any interpretation on a finite \(A\), \(|A|\ge2\), with \(T_w^\A\) bijective. Each factor is bijective, so \eqref{eq:force} gives every identity in \eqref{eq:laws} as an equality of maps on \(A\). Thus \(S_{g_i}^\A\) and \(S_{g_i^{-1}}^\A\) are inverse permutations of \(A\), and each relator, read as a product of these permutations, is the identity. Hence \(g_i\mapsto S_{g_i}^\A\) defines a homomorphism \(\phi\colon P\to\Sym(A)\), with \(\phi(v)=\word v^\A\) for every word \(v\). The word test gives \(\phi(w)(o^\A)=b^\A\ne o^\A\), so the finite image group \(\phi(P)\) is a quotient in which \(w\) survives.
 
-No group law on \(A\) is needed. The tables \(D,G\) certify the identities and the moved point; the quotient is the group generated by the letter permutations from \(H\), under composition. Distinct letters may induce the same permutation.
+No group law on \(A\) is needed. The tables \(D,G\) certify the identities and the moved point. The quotient is the group generated by the letter permutations from \(H\), under composition. Distinct letters may induce the same permutation.
 
-\step{From a quotient to a bijection: chosen tables.}
+\step{From a quotient to a bijection.}
 Let \(K\) be a finite quotient of \(P\) with \(\bar w\ne1\), bars denoting images in \(K\). To give each signed letter its own row of \(H\), take \(A=K\times\{0,\ldots,2m\}\) and \(o^{\A}=(1,0)\). For \(1\le j\le2m\) specify the following entries, leaving the rest arbitrary:
 \[
  H^{\A}\bigl(o^{\A},(1,j-1)\bigr)=(1,j),\qquad
@@ -155,6 +297,32 @@ The first rule makes row \(o^\A\) step through the tags, \(c_j^{\A}=(1,j)\). By 
 
 Applying Section~\ref{sec:force} to the identity maps in \eqref{eq:laws} and the point \(b\ne o\) gives \(D,G\) on the same \(A\), keeping \(H,o\) fixed. Thus \(T_w^\A\) is bijective and \(|A|=(2m+1)|K|\ge2\). The construction is effective, so \eqref{eq:equiv} proves the case \(k=3\). For \(k>3\), carry the remaining coordinates unchanged.
 \end{proof}
+
+\pagebreak[4]
+\step{Witnesses at all sufficiently large sizes.}
+The construction admits a useful variation. If \(w\) survives in
+\(K\), then for every
+\[
+ n\ge\max\{|K|,2m+1\}
+\]
+there is an \(n\)-element witness with the modular tables of
+Section~\ref{sec:force}. Indeed, extend the left regular action of
+\(K\) by \(n-|K|\) fixed points, and let \(P\) act through the
+quotient. Take \(o\) to be the identity in the regular orbit.
+Choose distinct \(a_1,\ldots,a_{2m}\) different from \(o\), put
+\(a_0=o\), and prescribe
+\[
+ H(o,a_{j-1})=a_j,\qquad H(a_j,x)=\lambda_j\cdot x
+       \qquad(1\le j\le 2m,\ x\in A).
+\]
+The tags may belong to the regular orbit. Only their distinctness
+from each other and from \(o\) is needed for the prescriptions to
+be compatible. Fill the remaining entries arbitrarily.
+The action satisfies~\eqref{eq:laws} and moves \(o\) under \(w\).
+The modular construction therefore applies on this same set.
+By~\eqref{eq:equiv}, the set of witness sizes \(n\ge2\) for \(T_w\)
+is either empty or cofinite, and it is undecidable which.
+
 
 \step{Example on three points.}
 Take \(P=\langle g\mid g^2=1\rangle\) and \(w=g\). The three maps in the identity list \eqref{eq:laws} and the point in the word test are
@@ -187,38 +355,131 @@ For a concrete witness, take \(A=\{0,1,2\}\), \(o^\A=0\) and the following table
  2&1&0&2
  \end{array}
 \]
-The first argument selects the row. Here \(D(i,j)=j-i\) modulo three: each column is a permutation with zero exactly on the diagonal. The boxed marker occurs only in row \(0\) of \(G\), which is the identity permutation. Thus properties 1 and 2 of Section~\ref{sec:force} hold. The tags are \(c_1=H(0,0)=1\) and \(c_2=H(0,1)=2\); both tagged rows are \(\tau=(0\,1)\). Hence \(t_1=t_2=t_3=\tau^2=\id_A\), \(b=1\), and \(R_{\id},R_{t_1},R_{t_2},R_{t_3}\) all act as the identity.
+The first argument selects the row. Here \(D(i,j)=j-i\) modulo three. Each column is a permutation with zero exactly on the diagonal. The boxed marker occurs only in row \(0\) of \(G\), which is the identity permutation. Thus properties 1 and 2 of Section~\ref{sec:force} hold. The tags are \(c_1=H(0,0)=1\) and \(c_2=H(0,1)=2\). Both tagged rows are \(\tau=(0\,1)\). Hence \(t_1=t_2=t_3=\tau^2=\id_A\), \(b=1\), and \(R_{\id},R_{t_1},R_{t_2},R_{t_3}\) all act as the identity.
 
-For these particular tables \(M(a,u,z)=(a,u,0)\) if \(z=0\), and \(M(a,u,z)=(a,u-a+z,z)\) otherwise; \(E_1(v,s,z)=(s-v,s-1,z)\). Both maps are bijective, so \(T_g\) permutes the \(27\) inputs. With the same \(H,o\), the modular pair from Section~\ref{sec:force} also passes the very same list of tests.
+For these particular tables \(M(a,u,z)=(a,u,0)\) if \(z=0\), and \(M(a,u,z)=(a,u-a+z,z)\) otherwise. Also \(E_1(v,s,z)=(s-v,s-1,z)\). Both maps are bijective, so \(T_g\) permutes the \(27\) inputs. With the same \(H,o\), the modular pair from Section~\ref{sec:force} also passes the very same list of tests.
 
-Both pairs satisfy properties 1 and 2. With \(H,o\) fixed, both give the same quotient \(\{\id,\tau\}\) under composition of the letter permutations. The term \(x\oplus y=D(x,D(o,y))\) gives \(x+y\) for the modular pair of Section~\ref{sec:force}. For the displayed tables it gives \(y-x\), and associativity fails: \((1\oplus0)\oplus0=1\) while \(1\oplus(0\oplus0)=2\).
+Both pairs satisfy properties 1 and 2. With \(H,o\) fixed, both give the same quotient \(\{\id,\tau\}\) under composition of the letter permutations. The term \(x\oplus y=D(x,D(o,y))\) gives \(x+y\) for the modular pair of Section~\ref{sec:force}. For the displayed tables it gives \(y-x\), and associativity fails since \((1\oplus0)\oplus0=1\) while \(1\oplus(0\oplus0)=2\).
 
 \section{The one-unit dispersion gap}\label{sec:gap}
-Write \(\Disp_n(T)=\max_\A|\im T^\A|\) over interpretations on \(n\) points. Equivalently, count the inputs recovered by fresh decoders, \(h_i(T(\mathbf x))=x_i\) for every \(i\): decoders can recover at most one input per nonempty fibre, and choosing one in each attains this bound.
 
-With \(d\) terms in \(d\) variables, \(n^d\) outputs means bijectivity and \(n^d+1\) is impossible. The two thresholds are therefore compared on tuples with one more variable and one more term.
+A triple on three inputs can never attain \(n^3+1\) outputs. Four
+coordinates allow both targets in the opening example. In that example, the
+dispersion can exceed \(n^3\) for some \(n\) exactly when the graph
+of subterms admits four vertex-disjoint paths from inputs to outputs.
 
-\begin{corollary}[One extra output]\label{cor:gap}
-Fix \(d\ge3\). Given an ordinary term tuple \(T\), it is undecidable whether \(\Disp_n(T)\ge n^d\) for some \(n\ge2\). On the same inputs, it is decidable in polynomial time whether \(\Disp_n(T)\ge n^d+1\) for some \(n\ge2\). Both statements already hold for \(d+1\) terms in \(d+1\) variables over the fixed signature of Theorem~\ref{thm:main}.
-\end{corollary}
-\begin{proof}
-\emph{Threshold \(n^d\).} Pad \(T_w\) with \(d-3\) copied variables, an unused variable \(z\) and a constant:
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+\textbf{Exceeding \(n^d\).}
+The empty tuple has image size one, so assume \(T\) is nonempty.
+Form the directed graph of the distinct subterms of \(T\), including
+all listed input variables. Draw edges from the immediate arguments
+of a term to the term. Let \(s\) be the number of vertices and let
+\(\rho\) be the minimum size of a set meeting every path from an
+input to an output, including paths of length zero. The cut may
+contain inputs and outputs. We recall the term-cut bounds
+\cite[Theorem~5.5]{TC}, based on the routing argument of \cite{RG}.
+\begin{equation}\label{eq:cut}
+ \Disp_n(T)\le n^\rho\quad(n\ge2),\qquad
+ \Disp_{sb}(T)\ge b^\rho\quad(b\ge2).
+\end{equation}
+
+The cut values determine all outputs since tracing arguments back to
+the cut leaves no free input. For the lower bound take \(\rho\)
+vertex-disjoint input-to-output paths by Menger's theorem. Use the
+alphabet of pairs \((u,a)\) with \(u\) a vertex and \(1\le a\le b\).
+Tag each input by its own vertex. Given argument tags \(u_1,\ldots,u_j\),
+let \(f\) return the tag \(u=f(u_1,\ldots,u_j)\) whenever this is a vertex.
+If \(u\) lies on a chosen path, copy the second coordinate from the least
+argument position tagged by its predecessor. Repeated arguments agree
+on tagged evaluations. Off the paths, including at constants, use \(1\)
+as second coordinate. Fill unused entries arbitrarily. This gives one
+table per symbol. By induction each term has its own tag and the
+\(\rho\) terminal vertices recover the independently chosen initial
+values, proving~\eqref{eq:cut}.
+
+If \(\rho\le d\), dispersion cannot exceed \(n^d\). Otherwise put
+\(b=\lfloor n/s\rfloor\). Extending the tables on \(sb\) points
+arbitrarily to \(n\) points gives, for all sufficiently large \(n\),
 \[
-          (\mathbf x,\mathbf y,z)\longmapsto
-          \bigl(T_w(\mathbf x),\mathbf y,o\bigr),
+ \Disp_n(T)\ge b^\rho\ge \bigl(n/(2s)\bigr)^{d+1}>n^d.
+\]
+Thus \(\rho\ge d+1\) is the criterion for all three quantifiers.
+The graph has polynomial size. Compute \(\rho\) by max-flow, splitting
+each vertex into two joined by a unit-capacity edge and giving all
+other edges, including those incident with the new source and sink,
+capacity \(s+1\) \cite[\S5.5]{TC}.
+
+\step{Reaching \(n^d\).}
+First allow unused variables. Pad the triple from
+Section~\ref{sec:reduction} to obtain
+\[
+ U_w(\mathbf x,\mathbf y,z)=(T_w(\mathbf x),\mathbf y,o),
  \qquad \mathbf x\in A^3,\quad \mathbf y\in A^{d-3},\quad z\in A.
 \]
-This tuple has \(d+1\) terms in \(d+1\) variables. For every interpretation its image has size \(n^{d-3}|\im T_w^\A|\le n^d\), with equality exactly when \(T_w^\A\) is bijective. By \eqref{eq:equiv}, it attains \(n^d\) outputs for some \(n\ge2\) if and only if \(w\) survives. (At \(d=3\) the four outputs are the triple and \(o\).)
+For each interpretation the image is a product. Hence
+\begin{equation}\label{eq:pad}
+ \Disp_n(U_w)=n^{d-3}\Disp_n(T_w)\le n^d .
+\end{equation}
+Equality holds exactly when \(T_w\) admits a bijective
+interpretation at size \(n\). If \(w\) dies in every finite quotient,
+equality is impossible for every \(n\ge2\). If \(w\) survives,
+Section~\ref{sec:reduction} gives equality at every sufficiently
+large size. Thus each of the three questions decides survival.
 
-\emph{Threshold \(n^d+1\).} Let \(T\) be any ordinary term tuple. Form the graph of its distinct subterms, including the input variables, with edges from immediate arguments to terms. Let \(s\) be its number of vertices and \(\rho\) the minimum number of vertices meeting every input-to-output path, including paths of length zero. The term-cut bounds \cite[Theorem~5.5]{TC}, which go back to the term-cut theorem of Riis and Gadouleau~\cite{RG}, give
+\step{Every variable in every term.}
+We remove the unused input and the constant output. On inputs \(x_1,\ldots,x_d,z\) put
 \[
-          \Disp_n(T)\le n^\rho\quad\hbox{for every }n,\qquad
-          \Disp_{s m}(T)\ge m^\rho\quad\hbox{for every integer }m\ge2.
+ q_0=z,\qquad q_i=D(q_{i-1},x_i),\qquad p_i=D(x_i,q_d)
+ \qquad(1\le i\le d).
 \]
-If \(\rho\le d\), the first bound rules out one extra output at every \(n\). If \(\rho\ge d+1\), take \(m=s^d+1\) and \(n=sm\). Then \(\Disp_n(T)\ge m^\rho\ge m^{d+1}>(sm)^d=n^d\). So the answer is yes exactly when \(\rho\ge d+1\), and this criterion is decidable by max-flow in polynomial time \cite[\S5.5]{TC}.
+Define the output terms by
+\[
+ (y_1,\ldots,y_d)=(T_w(p_1,p_2,p_3),p_4,\ldots,p_d),
+ \qquad e_1=y_1,\quad e_i=D(e_{i-1},y_i)\quad(2\le i\le d).
+\]
+The list after \(T_w\) is empty when \(d=3\). Our new tuple is
+\(V_w=(y_1,\ldots,y_d,e_d)\). Every \(p_i\) contains every variable,
+and each component of \(T_w\) contains an input variable by
+construction. Hence every output term of \(V_w\) contains every
+variable.
+
+For arbitrary tables the first three coordinates lie in \(\im T_w^\A\).
+The next \(d-3\) take at most \(n^{d-3}\) values together, and the
+last is determined by the first \(d\). Thus
+\[
+ |\im V_w^\A|\le n^{d-3}|\im T_w^\A|\le n^d.
+\]
+Attaining the target still forces bijectivity of \(T_w^\A\).
+
+Conversely, if \(w\) survives, take the modular witnesses of
+Section~\ref{sec:reduction} for all sufficiently large \(n\).
+In each witness the same subtraction table \(D(i,j)=i-j\) modulo
+\(n\) serves in \(T_w\), in the change of variables and in the final
+coordinate. The map from the inputs to
+\((p_1,\ldots,p_d,q_d)\) is bijective. Recover \(x_i=p_i+q_d\)
+and then \(z=q_d+\sum_i x_i\). Thus the \(p_i\) range over \(A^d\),
+and bijectivity of \(T_w^\A\) gives all \(n^d\) values of
+\((y_1,\ldots,y_d)\). In fact any \(d\) coordinates of \(V_w\)
+determine the whole output tuple, since
+\(e_d=y_1-y_2-\cdots-y_d\).
+
+Thus for this single tuple \(V_w\), survival gives
+\(\Disp_n(V_w)=n^d\) for every sufficiently large \(n\), while
+failure of survival gives \(\Disp_n(V_w)<n^d\) for every \(n\ge2\).
+This proves all three undecidability assertions with the occurrence
+restriction. The minimum-cut algorithm still decides whether dispersion
+can exceed \(n^d\). The tuple \((p_1,\ldots,p_d,q_d)\) itself attains
+\(n^{d+1}\) outputs under modular subtraction.
 \end{proof}
 
-The earlier one-unit theorem \cite[Theorem~1.1]{oneunit} requires the first two outputs \(x,y\) to differ and allows further disequality tests on the inputs. Its thresholds are \(n^d-n^{d-1}\) and \(n^d-n^{d-1}+1\) for fixed \(d\ge2\).
+\step{The boundary case.}
+Even under the promise \(\rho=d\), deciding whether dispersion can
+reach \(n^d\) is undecidable for each of the three size quantifiers. Indeed, a decision procedure
+for this case would extend to all tuples by computing \(\rho\).
+Below \(d\) the answer is always no, and above \(d\) it is always yes.
+Thus deciding whether the cut bound is attained accounts for the
+entire difference between the two thresholds.
+
 
 \section{The matrix-affine comparison}\label{sec:linear}
 Let the alphabet be \(V=\F_q^m\), where the finite field \(\F_q\) and \(m\ge1\) may vary. Interpret each symbol \(f\) of arity \(r\) by
@@ -236,23 +497,54 @@ Introduce a vector unknown \(u_s\) for each distinct subterm \(s\) and each list
 
 At any fixed block size, the determinant is an integer polynomial in the block entries. A nonzero evaluation over a finite field makes this polynomial nonzero over \(\Q\), so there is a rational evaluation with nonzero determinant. Conversely, an invertible rational evaluation reduces to an invertible evaluation over \(\F_p\) by choosing a prime that avoids the denominators of the entries and the numerator of the determinant. It remains to decide whether \(L\) has an invertible rational matrix evaluation of any size.
 
-Let \(\B\) be the rational span of the \(L_i\), including \(L_0\). Ivanyos, Qiao and Subrahmanyam \cite[Theorem~1.5]{IQS} compute its noncommutative rank in polynomial time, with certificates. At full rank the algorithm constructs an invertible matrix in a square blow-up, of the form \(\sum_{i\ge0}L_i\otimes B_i\). Otherwise it produces a subspace \(U\) with \(\dim\B(U)<\dim U\), where \(\B(U)\) is the span of the images of \(U\) under matrices in \(\B\). Every block matrix in a blow-up maps \(U\otimes\Q^h\) into the smaller space \(\B(U)\otimes\Q^h\), so it is singular.
+Let \(\B\) be the rational span of the \(L_i\), including \(L_0\). Ivanyos, Qiao and Subrahmanyam \cite[Theorem~1.5]{IQS} compute its noncommutative rank in polynomial time, with certificates. A rational basis of \(\B\) is obtained by elimination. At full rank the algorithm constructs an invertible matrix in a square blow-up, of the form \(\sum_{i\ge0}L_i\otimes B_i\). Otherwise it produces a subspace \(U\) with \(\dim\B(U)<\dim U\), where \(\B(U)\) is the span of the images of \(U\) under matrices in \(\B\). Every block matrix in a blow-up maps \(U\otimes\Q^h\) into the smaller space \(\B(U)\otimes\Q^h\), so it is singular.
 
-\pagebreak[3]
-In the full-rank case we can arrange for \(B_0\) to be invertible at the same block size: the product of the blow-up determinant and \(\det B_0\) is a nonzero polynomial over \(\Q\). Right multiplication by \(I\otimes B_0^{-1}\) gives an evaluation of \(L\) at \(X_i=B_iB_0^{-1}\). Conversely, an invertible evaluation of \(L\) gives one in the blow-up by taking \(B_0=I\). The pencil has polynomial size in the input, which proves the claim.
+In the full-rank case we can arrange for \(B_0\) to be invertible at the same block size. The product of the blow-up determinant and \(\det B_0\) is a nonzero polynomial over \(\Q\). Right multiplication by \(I\otimes B_0^{-1}\) gives an evaluation of \(L\) at \(X_i=B_iB_0^{-1}\). Conversely, an invertible evaluation of \(L\) gives one in the blow-up by taking \(B_0=I\). The pencil has polynomial size in the input, which proves the claim.
 \end{proof}
 
-The distinction is visible in the proof of Theorem~\ref{thm:main}. The marker lemma and the reference row test force exactly one row of \(G\) to be onto. The rows of an affine table are translates of each other and have the same image size. Consequently no \(T_w\) admits a bijective affine interpretation. In the constructed witness, \(G\) switches from a permutation to a constant function according to its row index.
+In every bijective interpretation of \(T_w\) on at least two points,
+the marker lemma and \(R_{\id}\) force exactly one row of \(G\) to
+be onto. The rows of an affine table are translates of each other.
+Thus no \(T_w\) admits a bijective affine interpretation on a nontrivial space.
 
 \section{Formal verification and supporting material}\label{sec:lean}
-In Lean~4.26.0 I formalised and verified the construction of the three terms, the marker argument, both directions of \eqref{eq:equiv}, and the padding and counting argument at threshold \(n^d\). I also verified the strict-threshold implication from the term-cut bounds. The proof uses the finite-group undecidability theorem, the term-cut bounds and the max-flow algorithm as cited results. The extension to \(k>3\), the three-point example and Proposition~\ref{prop:linear} are established by the written arguments above. The archive~\cite{archive} contains the Lean sources, build records, a worked tutorial and the earlier three-page version.
 
-\section*{AI Declaration}
-I used GPT-6.2 Astra and Claude Fable~5.2 interactively to develop the arguments and exposition, and GPT-6.2 Astra to assist with the Lean formalisation. OpenAI Codex (GPT-6) assisted with checking and editing the manuscript. I take responsibility for the results and the text.
+The Lean~4.26.0 formalisation verifies the three-term construction,
+the marker argument, both directions of~\eqref{eq:equiv} and the
+padding argument for~\eqref{eq:pad}. The original archive~\cite{archive}
+contains the sources, build records, a tutorial and an earlier version of this paper.
+
+Version~1.1.0 of the Lean verification package extends these
+proofs to all three size quantifiers and to the requirement that every
+variable occur in every term. It verifies the modular witnesses, the
+syntactic occurrence condition and the maximum-image argument for
+\(V_w\). It also derives the criterion for exceeding \(n^d\) from
+the bounds in~\eqref{eq:cut}.
+
+The finite-group undecidability theorem, the computability and
+complexity arguments, the term-cut bounds and the max-flow algorithm
+remain external. The formalisation does not cover the extension of
+Theorem~\ref{thm:main} to \(k>3\) or Proposition~\ref{prop:linear}.
+
+\section*{Acknowledgements}
+\emph{Use of AI tools.}
+I used GPT-6.2 Astra and Claude Fable~5.2 interactively in developing
+the arguments, including the search for the marker construction in
+Section~\ref{sec:force}, and in preparing the exposition.
+GPT-6.2 Astra assisted with the Lean formalisation. Claude Fable~5.2
+assisted with the finite-model presentation. OpenAI Codex (GPT-6)
+assisted with checking, drafting and revising the manuscript,
+proposed the extensions to other size quantifiers and to terms
+containing every variable, and developed their proofs in
+Sections~\ref{sec:reduction} and~\ref{sec:gap}.
+OpenAI Codex (GPT-6) also developed and checked the extensions to the
+Lean formalisation and the accompanying axiom audit.
+I take responsibility for the results and the text.
+
 
 \begingroup\small
 \begin{thebibliography}{99}
-\setlength{\itemsep}{2pt}
+\setlength{\itemsep}{2pt}\raggedright
 \bibitem{BW} M.~R.~Bridson and H.~Wilton,
 \href{https://doi.org/10.1007/s00222-015-0578-8}{The triviality problem for profinite completions},
 \emph{Invent. Math.} 202 (2015), 839--874.

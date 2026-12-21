@@ -1,50 +1,45 @@
-# Undecidability of the square term matrix problem
+# Finite bijectivity of term maps and a one-unit gap in dispersion
 
 **Søren Riis · Queen Mary University of London**
 
-[![Paperlane Lean: builds](https://pragyaangaur.dev/paperlane/lean/SR123/square-term-bijectivity.svg)](https://pragyaangaur.dev/paperlane/lean/SR123/square-term-bijectivity.html)
+[Eight-page paper](paper/square-term-bijectivity.pdf) · [LaTeX source](paper/square-term-bijectivity.tex) · [arXiv:2612.09162](https://arxiv.org/abs/2612.09162) · [Lean 1.1.0](lean/README.md) · [Verification report](lean/Lean-verification-1.1.0.pdf)
 
-**[Read the six-page paper](paper/square-term-bijectivity.pdf)** · **[arXiv:2612.09162](https://arxiv.org/abs/2612.09162)** · [LaTeX source](paper/square-term-bijectivity.tex)
-
-Can three expressions in three variables encode their inputs without losing information? Each operation symbol is free to take any table, provided that every occurrence uses the same table. The paper proves that no algorithm can decide whether a given triple is bijective on the cube of **some finite alphabet of size at least two**. A single constant and three binary operation symbols suffice.
-
-**[Work through the proof with examples](tutorial/how-three-terms-force-a-group.pdf)** · **[Check the Lean formalisation](lean/README.md)**
-
-The reduction turns a word in a finitely presented group into three ordinary terms. Reversibility forces each relator to fix every point, while a final test forces the word to move a distinguished point. The letter permutations then provide a finite quotient in which the word survives. In the other direction, any such quotient supplies explicit tables witnessing bijectivity.
-
-The six-page paper also treats the **matrix-affine case**. If each operation must be affine over a finite vector space, the problem becomes decidable in polynomial time (Proposition 4).
+Can four terms in four variables produce at least $n^3$ distinct outputs on some alphabet of size $n\ge 2$? Each operation symbol has one table shared by all its occurrences. The problem is undecidable. Asking for just one more output gives a deterministic polynomial-time problem.
 
 ## The one-unit gap
 
-For each fixed $d\ge 3$, compare two questions on the same ordinary term tuples. In each question both the shared tables and the alphabet size $n\ge 2$ may be chosen. The dispersion is the maximum number of distinct outputs.
+For every fixed $d\ge 3$, consider $d+1$ terms in $d+1$ variables. All inputs are allowed. At each alphabet size $n$, dispersion is the maximum number of distinct output tuples over all choices of the shared tables.
 
-| Can the dispersion reach this threshold for some $n$? | Decision complexity |
-| --- | --- |
-| $n^d$ | Undecidable |
-| $n^d+1$ | Polynomial time |
+| Target for some $n\ge 2$ | Decision problem |
+|---|---|
+| At least $n^d$ outputs | Undecidable |
+| At least $n^d+1$ outputs | Decidable in deterministic polynomial time by a minimum cut |
 
-Both conclusions already hold for $d+1$ listed variables and $d+1$ output terms over the fixed signature. A minimum cut in the graph of subterms decides the second question.
+Both classifications persist when success is required at infinitely many sizes or at every sufficiently large size. They hold even over one constant and three binary symbols, with every variable occurring syntactically in every output term.
 
-## How this extends the earlier term-coding paper
+The key reduction turns a word in a fixed finitely presented group into three terms. Bijectivity forces the relators to fix every point and the word to move a distinguished point. Conversely, a finite quotient separating the word from the identity supplies witnesses on every sufficiently large alphabet. Section 5 gives a polynomial-time algorithm for the separate matrix-affine problem.
 
-*One Unit Separates Polynomial Time from Undecidability in Term Coding* treats inputs subject to disequality tests, with $x,y$ as the first two outputs and $x\ne y$ required. For each fixed $d\ge 2$, its thresholds are $n^d-n^{d-1}$ and $n^d-n^{d-1}+1$. Its Lean development checks the forcing and finite-group reduction for that setting, cut and routing arguments, the strict criterion, and algorithmic results. Section 8 specifies the exact scope. [Earlier paper, §8](https://arxiv.org/html/2504.16265v4#S8) · [Earlier Lean repository](https://github.com/SR123/term-coding-disequality-lean) · [Archive of the earlier verification, DOI 10.5281/zenodo.22727895](https://doi.org/10.5281/zenodo.22727895)
+The three-variable problem was posed in [Term Coding and Dispersion, Problem 6.1](https://arxiv.org/abs/2602.08110v2). The [earlier one-unit theorem](https://arxiv.org/abs/2504.16265v4) concerns inputs restricted by disequalities. The present gap is on the full cube at a pure power.
 
-The new construction admits every input. The eight Lean modules here check its literal three-term compiler, the finite-quotient equivalence in both directions, the exact count after padding, and the strict-threshold implication under explicit cut and routing hypotheses. The finite-group undecidability theorem, general unfiltered cut and routing estimates, and the polynomial running time of max-flow are cited mathematical inputs. [New verification guide and theorem names](lean/README.md)
+## Checking the proofs
 
-The three-variable problem appeared as Problem 6.1 in *Term Coding and Dispersion*. The present proof supplies the missing forcing argument by a different construction. [Problem 6.1 and the earlier term-cut theorem](https://arxiv.org/abs/2602.08110v2) · [Bridson and Wilton, Theorem 2.1](https://doi.org/10.1007/s00222-015-0578-8)
+[Lean 4.26.0 build instructions](lean/README.md) · [Final theorem](lean/SquareCertificate.lean) · [Clean build and axiom audit](lean/verification.txt)
 
-## Files and reproduction
+From the repository root, with Elan installed, run
 
-**Current paper** · Søren Riis (2026), *Undecidability of the square term matrix problem*, [arXiv:2612.09162v1](https://arxiv.org/abs/2612.09162v1), 5 December 2026.
+    cd lean
+    lake exe cache get
+    bash verify.sh
 
-**Earlier archive** · [Zenodo, version 1.0.0](https://doi.org/10.5281/zenodo.24448188) contains the original three-page preprint, the worked tutorial and the Lean formalisation.
+Version 1.1.0 extends the eight original proof modules with six new ones. It verifies the two strengthenings together and derives the higher-target criterion from the term-cut bounds. The finite-group undecidability result, term-cut bounds, computability and complexity arguments, and the affine comparison remain external. See Section 6 and the [verification guide](lean/README.md) for the scope.
 
-| Material | Files |
-| --- | --- |
-| Six-page paper | [PDF](paper/square-term-bijectivity.pdf) · [LaTeX source](paper/square-term-bijectivity.tex) |
-| Companion tutorial | [PDF](tutorial/how-three-terms-force-a-group.pdf) · [LaTeX source](tutorial/how-three-terms-force-a-group.tex) |
-| Verification | [Lean sources and build instructions](lean/README.md) · [Fresh build record](lean/fresh-verification.txt) · [Theorem signatures and axioms](lean/verification.txt) |
-| Credits for reused Lean material | [Upstream attribution and licence](lean/README.md#source-credits) |
+[![Paperlane Lean: builds](https://pragyaangaur.dev/paperlane/lean/SR123/square-term-bijectivity.svg)](https://pragyaangaur.dev/paperlane/lean/SR123/square-term-bijectivity.html)
+
+## Versions and related material
+
+* The files under [paper](paper/) are the eight-page revision submitted to arXiv on 21 December 2026.
+* [arXiv version 1](https://arxiv.org/abs/2612.09162v1) is the six-page paper under its earlier title, *Undecidability of the square term matrix problem*.
+* [Zenodo 1.0.0](https://doi.org/10.5281/zenodo.24448188) preserves the original three-page paper, the [worked tutorial](tutorial/how-three-terms-force-a-group.pdf) and the first Lean development. The [tutorial source](tutorial/how-three-terms-force-a-group.tex) and its theorem numbers refer to that earlier paper.
 
 Each PDF builds from its single source file with a standard TeX Live installation. From the repository root, run
 

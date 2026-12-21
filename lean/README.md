@@ -1,35 +1,65 @@
-# Checking the square term matrix formalisation
+# Finite bijectivity of term maps and a one-unit gap in dispersion
 
-The signature used by the paper has one constant `o` and three binary operations `D`, `G`, `H`. The syntax fixes exactly three input variables. For each finite presentation and word, the main theorem quantifies over all common interpretations on all finite nontrivial carriers. It proves that a bijective interpretation exists if and only if the word has nonidentity image under a surjective homomorphism onto a finite group. [Main equivalence](SquareReduction.lean)
+Lean verification package 1.1.0 · Søren Riis · 21 December 2026
 
-## Reproduce the build
+This project extends the original [version 1.0.0](https://doi.org/10.5281/zenodo.24448188) for the revised eight-page manuscript. The version number identifies the accompanying Lean package. The original archive has not been changed. The eight original .lean source files are byte-for-byte unchanged. Six additional modules import those sources. The separate driver CheckCertificate.lean audits all 14 modules. OpenAI Codex (GPT-6) developed and tested the extensions and audit driver.
 
-Use [Elan](https://github.com/leanprover/elan) with access to the pinned dependencies. From this directory run
+## Reproducing the check
 
-```sh
-lake exe cache get
-lake --wfail build
-```
+Use Elan with Lean 4.26.0, Git, Bash and either shasum or sha256sum. From the repository root run
 
-The [toolchain](lean-toolchain) pins Lean 4.26.0. The [manifest](lake-manifest.json) pins Mathlib to commit `2df2f0150c275ad53cb3c90f7c98ec15a56a1a67` and records the transitive dependency revisions. The two default targets build all eight local modules. Mathlib’s cache avoids rebuilding the external library.
+    cd lean
+    lake exe cache get
+    bash verify.sh
 
-The [fresh compilation record](fresh-verification.txt) lists every module, its SHA-256 and the axiom reports emitted by the compiler. This check started with empty build outputs for the project and reused dependency libraries at the pinned revisions. The [full signatures and original source check](verification.txt) and [Lake build output](lake-build.txt) provide complementary records. The audited declarations have only Lean's standard classical axioms among their dependencies.
+The first command obtains the dependencies and their prebuilt libraries. It can be omitted if the pinned dependencies are already available in .lake/packages. The second checks source hashes, builds both default Lake targets with warnings fatal and runs the axiom audit. Do not run lake update when reproducing this version. No project binaries are required or shipped.
 
-## Reading the proof
+The final output should include “PASS 14 modules, 932 declarations” and “Certificate checks passed.” The count includes generated declarations. It is not a count of mathematical theorems. A successful audit allows only propext, Classical.choice and Quot.sound, and fails on sorryAx or other additional axioms. To inspect the main results interactively, open SquareCertificate.lean or run
 
-| Mathematical step | Lean declaration or file |
-| --- | --- |
-| Build three literal terms in the fixed signature by simultaneous substitution | `SquareBijection.compile`, `compile_iff` in [SquareTerms](SquareTerms.lean) |
-| Rule out a second row containing the marker by a collision | `Cycle372.exclusive`, `Cycle372.compile_identity` in [Cycle372Collision](Cycle372Collision.lean) |
-| From arbitrary passing tables to a finite group action moving a point | `forced_laws`, `group_witness_of_action`, `compile_sound` in [SquareSoundness](SquareSoundness.lean) |
-| From a separating finite group to passing tagged and cyclic tables | `compile_complete` in [SquareWitness](SquareWitness.lean) |
-| Bridge between generator tables and quotients of a presented group | `finite_model_iff_quotient` in [SquareGroups](SquareGroups.lean) |
-| Equivalence on numbered alphabets and on arbitrary finite nontrivial carriers | `compiledTriple_iff_finiteQuotient`, `arbitraryFiniteCarrier_iff_finiteQuotient` in [SquareReduction](SquareReduction.lean) |
-| Exact padded maximum, fresh decoders, arithmetic for the extra output | `exact_maximum_iff_finiteQuotient`, `decoder_attains_image`, `oneUnit_iff_cutExponent` in [SquareGap](SquareGap.lean) |
+    lake env lean -DwarningAsError=true CheckCertificate.lean
 
-The additional [PaperTriple](PaperTriple.lean) module checks an earlier construction using more operation symbols. Its order-preserving witness theorem concerns that construction. For the paper’s smaller signature, use **SquareReduction** above.
+The audit traverses the dependency closure in Lean's checked environment. The toolchain and imported Mathlib are trusted in the usual way. No third-party certification authority or digital signature is claimed.
 
-The numerical lemma `oneUnit_iff_cutExponent` assumes an upper bound $\delta(n)\le n^\rho$ for every $n\ge2$ and a routing estimate $n^\rho\le K\delta(n)$ for every sufficiently large $n$. The paper uses the explicit routing bound at sizes $sm$ instead. Both estimates are supplied by the published unfiltered term-cut theorem. The proof of undecidability invokes Bridson and Wilton’s fixed-presentation theorem, and the complexity claim uses the polynomial-time computation of a vertex cut. [Term-cut theorem and algorithm, §5](https://arxiv.org/html/2602.08110v2#S5) · [Finite-group input, Theorem 2.1](https://doi.org/10.1007/s00222-015-0578-8)
+## Statements and coverage
+
+The compiler uses a constant o and binary operations D, G, H. A single Tables value governs all occurrences. HasFiniteQuotient means that the word has nonidentity image under a surjective homomorphism from the presented group to a finite group. The group and its quotient map may depend on the word.
+
+The main declaration is SquareBijection.Full.revised_certificate in SquareCertificate.lean. For each d ≥ 3 and list of defining relators there is one explicit construction from words to tuples. For each word the same tuple works for all three quantifiers. Ix d is Option (Fin d), with none denoting the final input or output. Both index sets therefore have d+1 elements. The code writes d = k+3. The choice k = 0 includes the four-input case.
+
+* Every variable occurs syntactically in every output. This makes no assertion about essential dependence under specific tables.
+* The maximum number of outputs over all common tables is at most n^d. Word survival gives equality at every sufficiently large n. Failure gives strict inequality at every n ≥ 2.
+* ThreeSizes asserts that success at some n ≥ 2, infinitude of the set of successful sizes n ≥ 2, and success at all sufficiently large n are each equivalent to the indicated proposition. No uniform choice of the operation tables across different sizes is required.
+* Full.upper_from_cut gives all three equivalences with d+1 ≤ rho for the target n^d+1, for arbitrary tuples in the fixed signature, assuming exactly the two numerical bounds of (7) and s > 0. Full.disp_mono supplies monotonicity. The signature-independent upper_sizes and upper_tagged are numerical theorems for general dispersion functions with their stated hypotheses.
+
+The cofinite conclusion for the lower target is specific to the compiled family. The direct-power argument gives infinitude from a single witness for arbitrary term tuples in the fixed signature. It does not assert cofiniteness for arbitrary tuples.
+
+## Guide to the source
+
+| File | Main declarations and mathematical role |
+|---|---|
+| SquareSizes.lean | cyclic_at_size embeds the orbit with the identity at zero for n ≥ max(card Q, 2m+1). It allows the tags to overlap the orbit. eventually_cyclic, triple_sizes and padded_sizes connect the modular witnesses to the original compiler. |
+| SquareOccurrence.lean | Term, plug, live_compile, tuple and every_variable construct literal trees and verify all occurrences even for unsuccessful words. |
+| SquareMix.lean | run_tuple proves the semantics of substitution, mix_bijective checks the inverse of the input transformation and project_onto gives every intermediate vector. |
+| SquareDispersion.lean | count and disp count distinct images and maximise over all tables. count_bound, tuple_complete, tuple_failure and full_reduction implement both directions. mixer_full covers the positive example for the higher target. |
+| SquareGrowth.lean | disp_mono, count_power and powers_infinite prove extension and direct powers. upper_from_cut and upper_sizes give the higher-target criterion. |
+| SquareCertificate.lean | tuple_recovery proves any d coordinates determine the modular output. revised_certificate assembles the lower-target theorem. |
+| CheckCertificate.lean | Checks the transitive axioms and prints the theorem signatures. |
+
+The original chain is Cycle372Collision (marker), SquareGroups (quotients), SquareTerms (syntax), SquareSoundness and SquareWitness (directions), SquareReduction (equivalence) and SquareGap (padding and counts). PaperTriple preserves the earlier larger-signature construction and is built separately. The new results use the four-symbol compiler, not the larger-signature construction.
+
+## Boundaries
+
+The reduction is given by explicit Lean functions. The external undecidability theorem on finite quotients, computability-theoretic transfer, term-cut inequalities, the max-flow algorithm and polynomial running time are outside the machine proof. No general decision-problem encoding or complexity model is included. The separate affine result and other parts of the manuscript outside these reductions are not certified. The program does not read or validate a LaTeX manuscript.
+
+## Verification evidence
+
+* SOURCES.sha256 covers all Lean sources, the build configuration, the audit script and upstream notices.
+* provenance.txt records the eight original checksums, the nine pinned dependency revisions and the SHA-256 hashes of the manuscript to which this release refers.
+* lake-build.txt records the first clean build. verification.txt records a second run from a separate empty project build directory using verify.sh. Both reused compiled dependency libraries.
+* The [one-page report](Lean-verification-1.1.0.pdf) supplies the digest of SOURCES.sha256. The Lean proofs are the machine-checkable certificate.
+* See the [licensing terms](../LICENSE.md) and [upstream notice](upstream/NOTICE.md).
+
+The file [fresh-verification.txt](fresh-verification.txt) is the historical eight-module build record for version 1.0.0. The [current build and audit](verification.txt) covers all fourteen modules. The files named term-bijectivity-replacement in [provenance.txt](provenance.txt) have the same bytes as the [paper PDF](../paper/square-term-bijectivity.pdf) and [source](../paper/square-term-bijectivity.tex) here.
 
 ## Source credits
 
